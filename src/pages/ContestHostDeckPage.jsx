@@ -95,23 +95,24 @@ export function ContestHostDeckPage() {
     }
   };
 
-  const handleShuffleStageProblems = async (stageId) => {
+  const handleShuffleStageProblems = async (stage) => {
     try {
       setActionLoading(true);
       setFeedback(null);
-      const res = await arenaApi.shuffleStageQuestions(slug, stageId, { count: 3 });
+      const count = stage.stageType === 'MCQ_QUIZ' ? 10 : 3;
+      const res = await arenaApi.shuffleStageQuestions(slug, stage.stageId, { count });
       if (res.success) {
-        setFeedback({ type: 'success', text: res.message || 'Fresh problems shuffled and locked.' });
+        setFeedback({ type: 'success', text: res.message || 'Fresh questions shuffled and locked.' });
         await fetchContest();
       }
     } catch (err) {
-      setFeedback({ type: 'error', text: err.message || 'Failed to shuffle stage problems.' });
+      setFeedback({ type: 'error', text: err.message || 'Failed to shuffle stage questions.' });
     } finally {
       setActionLoading(false);
     }
   };
 
-  const handleSaveStageProblems = async (selectedIds) => {
+  const handleSaveStageProblems = async (payload) => {
     if (activeStageForQuestions === null || !contest) return;
     const stage = contest.stages[activeStageForQuestions];
     if (!stage) return;
@@ -119,15 +120,14 @@ export function ContestHostDeckPage() {
     try {
       setActionLoading(true);
       setFeedback(null);
-      const res = await arenaApi.updateStageQuestions(slug, stage.stageId, {
-        curatedProblemIds: selectedIds
-      });
+      const body = Array.isArray(payload) ? { curatedProblemIds: payload } : payload;
+      const res = await arenaApi.updateStageQuestions(slug, stage.stageId, body);
       if (res.success) {
-        setFeedback({ type: 'success', text: 'Stage problem locker updated successfully.' });
+        setFeedback({ type: 'success', text: 'Stage question locker updated successfully.' });
         await fetchContest();
       }
     } catch (err) {
-      setFeedback({ type: 'error', text: err.message || 'Failed to update problem locker.' });
+      setFeedback({ type: 'error', text: err.message || 'Failed to update question locker.' });
     } finally {
       setActionLoading(false);
       setActiveStageForQuestions(null);
@@ -293,7 +293,11 @@ export function ContestHostDeckPage() {
               <div className="text-xs font-mono text-zinc-400 space-y-1">
                 <div>Duration: {stage.durationMinutes} Minutes</div>
                 <div>Advancement: Top {stage.cutoffValue}</div>
-                <div>Locked Problems: {stage.curatedProblemIds?.length || 0}</div>
+                <div>
+                  {stage.stageType === 'MCQ_QUIZ'
+                    ? `Locked MCQs: ${stage.mcqCount || ((stage.curatedMcqIds?.length || 0) + (stage.mcqQuestions?.length || 0))}`
+                    : `Locked Problems: ${stage.curatedProblemIds?.length || 0}`}
+                </div>
               </div>
 
               {/* Problem Locker Actions (Allowed prior to stage start) */}
@@ -305,14 +309,18 @@ export function ContestHostDeckPage() {
                     className="flex-1 py-1.5 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs font-mono flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Locker ({stage.curatedProblemIds?.length || 0})</span>
+                    <span>
+                      {stage.stageType === 'MCQ_QUIZ'
+                        ? `MCQ Locker (${stage.mcqCount || ((stage.curatedMcqIds?.length || 0) + (stage.mcqQuestions?.length || 0))})`
+                        : `Locker (${stage.curatedProblemIds?.length || 0})`}
+                    </span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => handleShuffleStageProblems(stage.stageId)}
+                    onClick={() => handleShuffleStageProblems(stage)}
                     disabled={actionLoading}
-                    title="Shuffle random problems from Neon DB question bank"
+                    title="Shuffle random questions from Neon DB question bank"
                     className="py-1.5 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800 text-xs font-mono transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
@@ -380,7 +388,10 @@ export function ContestHostDeckPage() {
           isOpen={true}
           onClose={() => setActiveStageForQuestions(null)}
           stageTitle={contest.stages[activeStageForQuestions].title}
+          stageType={contest.stages[activeStageForQuestions].stageType}
           selectedIds={contest.stages[activeStageForQuestions].curatedProblemIds || []}
+          selectedMcqIds={contest.stages[activeStageForQuestions].curatedMcqIds || []}
+          customMcqs={contest.stages[activeStageForQuestions].mcqQuestions || []}
           onSave={handleSaveStageProblems}
         />
       )}

@@ -12,6 +12,7 @@ import { BattleRoomPage } from './pages/BattleRoomPage';
 import { ContestStudioPage } from './pages/ContestStudioPage';
 import { ContestViewPage } from './pages/ContestViewPage';
 import { ContestHostDeckPage } from './pages/ContestHostDeckPage';
+import { ContestQuizPage } from './pages/ContestQuizPage';
 import { ContestProjectorPage } from './pages/ContestProjectorPage';
 import { TournamentHubPage } from './pages/TournamentHubPage';
 import { TournamentQuizPage } from './pages/TournamentQuizPage';
@@ -92,6 +93,19 @@ export function App() {
 
         {/* Auditorium Projector Spectator View */}
         <Route path="/contest/:slug/projector" element={<ContestProjectorPage />} />
+
+        {/* Custom Contest MCQ Quiz Runner */}
+        <Route
+          path="/contest/:slug/stage/:stageId/quiz"
+          element={
+            <>
+              <ArenaNavbar />
+              <main className="flex-1">
+                <ContestQuizPage />
+              </main>
+            </>
+          }
+        />
 
         {/* Flagship Flash Coding Series 2026 */}
         <Route

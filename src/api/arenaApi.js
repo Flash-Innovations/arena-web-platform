@@ -212,6 +212,15 @@ export const arenaApi = {
   getStageQuestions: (slug, stageId) =>
     arenaRequest(`/api/arena/contest/${slug}/stages/${stageId}/questions`, { method: 'GET' }),
 
+  getContestStageQuiz: (slug, stageId) =>
+    arenaRequest(`/api/arena/contest/${slug}/stages/${stageId}/quiz`, { method: 'GET' }),
+
+  submitContestStageQuiz: (slug, stageId, payload) =>
+    arenaRequest(`/api/arena/contest/${slug}/stages/${stageId}/quiz/submit`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
+
   updateStageQuestions: (slug, stageId, payload) =>
     arenaRequest(`/api/arena/contest/${slug}/stages/${stageId}/questions`, {
       method: 'PUT',

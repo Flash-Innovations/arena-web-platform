@@ -88,6 +88,8 @@ const PRESETS = [
           cutoffValue: 1,
           bracketSize: 2,
           curatedProblemIds: [],
+      curatedMcqIds: [],
+      mcqQuestions: [],
           rules: { fogOfWar: false, maxSubmissions: 0, speedMultiplier: 1.0, allowedLanguages: ['python', 'javascript', 'cpp', 'java'] }
         }
       ]
@@ -111,6 +113,8 @@ const PRESETS = [
           cutoffValue: 16,
           bracketSize: 16,
           curatedProblemIds: [],
+      curatedMcqIds: [],
+      mcqQuestions: [],
           rules: { fogOfWar: false, maxSubmissions: 1, speedMultiplier: 1.0, allowedLanguages: [] }
         },
         {
@@ -122,6 +126,8 @@ const PRESETS = [
           cutoffValue: 1,
           bracketSize: 16,
           curatedProblemIds: [],
+      curatedMcqIds: [],
+      mcqQuestions: [],
           rules: { fogOfWar: true, maxSubmissions: 3, speedMultiplier: 1.5, allowedLanguages: ['python', 'javascript', 'cpp', 'java'] }
         }
       ]
@@ -145,6 +151,8 @@ const PRESETS = [
           cutoffValue: 3,
           bracketSize: 0,
           curatedProblemIds: [],
+      curatedMcqIds: [],
+      mcqQuestions: [],
           rules: { fogOfWar: false, maxSubmissions: 0, speedMultiplier: 1.0, allowedLanguages: ['python', 'javascript', 'cpp', 'java'] }
         }
       ]
@@ -168,6 +176,8 @@ const PRESETS = [
           cutoffValue: 1,
           bracketSize: 8,
           curatedProblemIds: [],
+      curatedMcqIds: [],
+      mcqQuestions: [],
           rules: { fogOfWar: false, maxSubmissions: 5, speedMultiplier: 1.0, allowedLanguages: ['python', 'javascript', 'cpp'] }
         }
       ]
@@ -202,6 +212,8 @@ export function ContestStudioPage() {
       cutoffValue: 16,
       bracketSize: 16,
       curatedProblemIds: [],
+      curatedMcqIds: [],
+      mcqQuestions: [],
       rules: {
         fogOfWar: false,
         maxSubmissions: 1,
@@ -218,6 +230,8 @@ export function ContestStudioPage() {
       cutoffValue: 8,
       bracketSize: 16,
       curatedProblemIds: [],
+      curatedMcqIds: [],
+      mcqQuestions: [],
       rules: {
         fogOfWar: true,
         maxSubmissions: 3,
@@ -287,6 +301,8 @@ export function ContestStudioPage() {
       cutoffValue: 8,
       bracketSize: 16,
       curatedProblemIds: [],
+      curatedMcqIds: [],
+      mcqQuestions: [],
       rules: {
         fogOfWar: false,
         maxSubmissions: 0,
@@ -812,7 +828,9 @@ export function ContestStudioPage() {
                         >
                           <BookOpen className="w-3.5 h-3.5 text-amber-400" />
                           <span>
-                            Problem Locker ({stg.curatedProblemIds?.length || 0} Locked)
+                            {stg.stageType === 'MCQ_QUIZ'
+                              ? `MCQ Locker (${(stg.curatedMcqIds?.length || 0) + (stg.mcqQuestions?.length || 0)} Locked)`
+                              : `Problem Locker (${stg.curatedProblemIds?.length || 0} Locked)`}
                           </span>
                         </button>
                       </div>
@@ -858,9 +876,24 @@ export function ContestStudioPage() {
           isOpen={true}
           onClose={() => setActiveStageForQuestions(null)}
           stageTitle={stages[activeStageForQuestions]?.title}
+          stageType={stages[activeStageForQuestions]?.stageType}
           selectedIds={stages[activeStageForQuestions]?.curatedProblemIds || []}
-          onSave={(ids) => {
-            updateStageField(activeStageForQuestions, 'curatedProblemIds', ids);
+          selectedMcqIds={stages[activeStageForQuestions]?.curatedMcqIds || []}
+          customMcqs={stages[activeStageForQuestions]?.mcqQuestions || []}
+          onSave={(payload) => {
+            const updated = [...stages];
+            const current = updated[activeStageForQuestions];
+            if (Array.isArray(payload)) {
+              updated[activeStageForQuestions] = { ...current, curatedProblemIds: payload };
+            } else {
+              updated[activeStageForQuestions] = {
+                ...current,
+                ...(payload.curatedProblemIds !== undefined ? { curatedProblemIds: payload.curatedProblemIds } : {}),
+                ...(payload.curatedMcqIds !== undefined ? { curatedMcqIds: payload.curatedMcqIds } : {}),
+                ...(payload.mcqQuestions !== undefined ? { mcqQuestions: payload.mcqQuestions } : {})
+              };
+            }
+            setStages(updated);
           }}
         />
       )}

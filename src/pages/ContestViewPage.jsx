@@ -275,15 +275,32 @@ export function ContestViewPage() {
 
                 {stage.status === 'ACTIVE' && (
                   <div className="mt-4 pt-3 border-t border-indigo-500/30">
-                    <button
-                      onClick={() => {
-                        window.location.href = `/battle/CST-${stage.stageId.slice(-4)}`;
-                      }}
-                      className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
-                    >
-                      <Swords className="w-3.5 h-3.5" />
-                      <span>Enter Battle Room</span>
-                    </button>
+                    {stage.stageType === 'MCQ_QUIZ' ? (
+                      stage.myStageSubmitted ? (
+                        <div className="w-full py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold text-xs text-center font-mono">
+                          Quiz Submitted ({stage.myStageScore ?? 0}%)
+                        </div>
+                      ) : (
+                        <Link
+                          to={`/contest/${slug}/stage/${stage.stageId}/quiz`}
+                          className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                        >
+                          <span>Start Stage Quiz</span>
+                        </Link>
+                      )
+                    ) : stage.myRoomCode ? (
+                      <Link
+                        to={`/battle/${stage.myRoomCode}`}
+                        className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <Swords className="w-3.5 h-3.5" />
+                        <span>Enter Battle Room ({stage.myRoomCode})</span>
+                      </Link>
+                    ) : (
+                      <div className="w-full py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400 font-mono text-[11px] text-center">
+                        Awaiting Match Pairing
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
