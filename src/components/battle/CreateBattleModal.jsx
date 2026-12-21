@@ -127,9 +127,10 @@ export function CreateBattleModal({ isOpen, onClose }) {
 
   const handleCopyLink = () => {
     if (createdRoom) {
-      const shareUrl = createdRoom.shareUrl || `https://arena.flashedu.in/battle/${createdRoom.roomCode}`;
+      const shareUrl = createdRoom.shareUrl || `https://arena.flashedu.in/battle/${createdRoom.roomCode}?ref=invite&ch=copy`;
       navigator.clipboard.writeText(shareUrl);
       setCopied(true);
+      arenaApi.trackDuelInviteShare(createdRoom.roomCode, 'copy').catch(() => {});
       setTimeout(() => setCopied(false), 2500);
     }
   };
@@ -178,9 +179,10 @@ export function CreateBattleModal({ isOpen, onClose }) {
 
               <div className="flex gap-2">
                 <a
-                  href={createdRoom.whatsappShareUrl || `https://api.whatsapp.com/send?text=${encodeURIComponent(`1v1 Code Duel on Flash! Join room: ${createdRoom.roomCode} at https://arena.flashedu.in/battle/${createdRoom.roomCode}`)}`}
+                  href={createdRoom.whatsappShareUrl || `https://api.whatsapp.com/send?text=${encodeURIComponent(`1v1 Code Duel on Flash! Join room: ${createdRoom.roomCode} at https://arena.flashedu.in/battle/${createdRoom.roomCode}?ref=invite&ch=whatsapp`)}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => arenaApi.trackDuelInviteShare(createdRoom.roomCode, 'whatsapp').catch(() => {})}
                   className="flex-1 py-2 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-zinc-200 text-xs font-medium border border-zinc-700 flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />

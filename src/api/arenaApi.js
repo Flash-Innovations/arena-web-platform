@@ -85,6 +85,21 @@ async function arenaRequest(endpoint, options = {}) {
   return data;
 }
 
+export function getAnonymousVisitSessionKey() {
+  try {
+    let key = sessionStorage.getItem('arena_anon_visit_sid');
+    if (!key) {
+      key = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `sid_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem('arena_anon_visit_sid', key);
+    }
+    return key;
+  } catch (e) {
+    return '';
+  }
+}
+
 export const arenaApi = {
   // Authentication & Session
   login: (credentials) =>
@@ -127,8 +142,20 @@ export const arenaApi = {
   getProblemCatalog: () =>
     arenaRequest('/api/arena/battle/problems', { method: 'GET' }),
 
-  getMatch: (roomCode) =>
-    arenaRequest(`/api/arena/battle/${roomCode}`, { method: 'GET' }),
+  getMatch: (roomCode, via) =>
+    arenaRequest(`/api/arena/battle/${roomCode}${via ? `?via=${encodeURIComponent(via)}` : ''}`, { method: 'GET' }),
+
+  trackDuelInviteShare: (roomCode, channel = 'copy') =>
+    arenaRequest(`/api/arena/battle/${roomCode}/invite/share`, {
+      method: 'POST',
+      body: JSON.stringify({ channel })
+    }),
+
+  trackDuelInviteVisit: (roomCode, payload = {}) =>
+    arenaRequest(`/api/arena/battle/${roomCode}/invite/visit`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
 
   getMatchReview: (roomCode) =>
     arenaRequest(`/api/arena/battle/${roomCode}/review`, { method: 'GET' }),
@@ -233,10 +260,22 @@ export const arenaApi = {
       body: JSON.stringify(payload)
     }),
 
-  registerContest: (slug, passcode = '') =>
+  registerContest: (slug, passcode = '', via = 'DIRECT') =>
     arenaRequest(`/api/arena/contest/${slug}/register`, {
       method: 'POST',
-      body: JSON.stringify({ passcode })
+      body: JSON.stringify({ passcode, via })
+    }),
+
+  trackContestInviteShare: (slug, channel = 'copy') =>
+    arenaRequest(`/api/arena/contest/${slug}/invite/share`, {
+      method: 'POST',
+      body: JSON.stringify({ channel })
+    }),
+
+  trackContestInviteVisit: (slug, payload = {}) =>
+    arenaRequest(`/api/arena/contest/${slug}/invite/visit`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
     }),
 
   startContestStage: (slug, stageIndex) =>

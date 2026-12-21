@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { arenaApi } from '../api/arenaApi';
+import { arenaApi, getAnonymousVisitSessionKey } from '../api/arenaApi';
 import { getSocket } from '../api/socket';
 import { useAuth } from '../context/AuthContext';
 import { BattleHUD } from '../components/battle/BattleHUD';
@@ -103,10 +103,50 @@ export function BattleRoomPage() {
   const isP2 = Boolean(currentUserId && match?.player2?.userId?.toString() === currentUserId.toString());
   const isCompetitor = isP1 || isP2;
 
+  // Determine referral attribution source for invite analytics
+  const getVisitSource = () => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = (params.get('ref') || '').toLowerCase();
+      if (ref === 'invite') {
+        sessionStorage.setItem(`arena_duel_via_${roomCode}`, 'INVITE_LINK');
+        return 'INVITE_LINK';
+      }
+      if (ref === 'code') {
+        sessionStorage.setItem(`arena_duel_via_${roomCode}`, 'CODE_ENTRY');
+        return 'CODE_ENTRY';
+      }
+      if (ref === 'lobby') {
+        sessionStorage.setItem(`arena_duel_via_${roomCode}`, 'PUBLIC_LOBBY');
+        return 'PUBLIC_LOBBY';
+      }
+      return sessionStorage.getItem(`arena_duel_via_${roomCode}`) || 'DIRECT';
+    } catch (e) {
+      return 'DIRECT';
+    }
+  };
+
+  // Record anonymous invite visit once per browser session per room
+  useEffect(() => {
+    if (!roomCode) return;
+    const visitKey = `arena_duel_visited_${roomCode}`;
+    const source = getVisitSource();
+    try {
+      if (!sessionStorage.getItem(visitKey)) {
+        sessionStorage.setItem(visitKey, '1');
+        arenaApi.trackDuelInviteVisit(roomCode, {
+          source,
+          sessionKey: getAnonymousVisitSessionKey()
+        }).catch(() => {});
+      }
+    } catch (e) {}
+  }, [roomCode]);
+
   // 2. Fetch Initial Match State
   useEffect(() => {
     let isMounted = true;
-    arenaApi.getMatch(roomCode)
+    const via = getVisitSource();
+    arenaApi.getMatch(roomCode, via)
       .then((res) => {
         if (!isMounted) return;
         if (res && res.success) {
@@ -790,13 +830,16 @@ export function BattleRoomPage() {
   };
 
   const handleCopyLink = () => {
-    const url = window.location.href;
+    const baseUrl = `${window.location.origin}/battle/${roomCode}`;
+    const url = `${baseUrl}?ref=invite&ch=copy`;
     navigator.clipboard.writeText(url);
     setCopied(true);
+    arenaApi.trackDuelInviteShare(roomCode, 'copy').catch(() => {});
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const shareText = `1v1 Code Duel on Flash Arena! Room: ${roomCode}. Join here: ${window.location.href}`;
+  const whatsappInviteUrl = `${window.location.origin}/battle/${roomCode}?ref=invite&ch=whatsapp`;
+  const shareText = `1v1 Code Duel on Flash Arena! Room: ${roomCode}. Join here: ${whatsappInviteUrl}`;
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
 
   // Guest Spectator Limit Reached Screen
@@ -1104,6 +1147,7 @@ export function BattleRoomPage() {
               href={whatsappUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() => arenaApi.trackDuelInviteShare(roomCode, 'whatsapp').catch(() => {})}
               className="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm"
             >
               <MessageSquare className="w-3.5 h-3.5" />
@@ -1144,7 +1188,7 @@ export function BattleRoomPage() {
                       message: 'Sign in to accept this challenge and enter the arena as Player 2.'
                     });
                   } else {
-                    arenaApi.getMatch(roomCode).then(res => {
+                    arenaApi.getMatch(roomCode, getVisitSource()).then(res => {
                       if (res?.success) setMatch(res.match);
                     });
                   }

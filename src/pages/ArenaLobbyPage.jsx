@@ -94,7 +94,7 @@ export function ArenaLobbyPage() {
   const handleJoin = (e) => {
     e.preventDefault();
     if (roomCodeInput.trim()) {
-      window.location.href = `/battle/${roomCodeInput.trim().toUpperCase()}`;
+      window.location.href = `/battle/${roomCodeInput.trim().toUpperCase()}?ref=code`;
     }
   };
 
@@ -533,7 +533,7 @@ export function ArenaLobbyPage() {
                       </td>
                       <td className="py-3 px-4 text-right">
                         <a
-                          href={`/battle/${b.roomCode}`}
+                          href={`/battle/${b.roomCode}?ref=lobby`}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium border border-zinc-750 transition-colors"
                         >
                           <span>Enter Duel</span>

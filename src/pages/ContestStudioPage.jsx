@@ -413,9 +413,11 @@ export function ContestStudioPage() {
 
   const handleCopy = () => {
     if (publishedContest) {
-      const url = publishedContest.contestUrl || `https://arena.flashedu.in/contest/${publishedContest.contest.slug}`;
+      const slugVal = publishedContest.contest.slug;
+      const url = publishedContest.contestUrl || `https://arena.flashedu.in/contest/${slugVal}?ref=invite&ch=copy`;
       navigator.clipboard.writeText(url);
       setCopied(true);
+      arenaApi.trackContestInviteShare(slugVal, 'copy').catch(() => {});
       setTimeout(() => setCopied(false), 2500);
     }
   };
@@ -506,6 +508,7 @@ export function ContestStudioPage() {
               href={publishedContest.whatsappShareUrl || '#'}
               target="_blank"
               rel="noreferrer"
+              onClick={() => arenaApi.trackContestInviteShare(publishedContest.contest.slug, 'whatsapp').catch(() => {})}
               className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-600/20"
             >
               <MessageSquare className="w-4 h-4" />

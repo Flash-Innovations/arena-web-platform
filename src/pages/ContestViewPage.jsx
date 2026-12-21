@@ -15,7 +15,7 @@ import {
   Shield,
   MessageSquare
 } from 'lucide-react';
-import arenaApi from '../api/arenaApi';
+import arenaApi, { getAnonymousVisitSessionKey } from '../api/arenaApi';
 import { useAuth } from '../context/AuthContext';
 
 export function ContestViewPage() {
@@ -48,8 +48,35 @@ export function ContestViewPage() {
     }
   };
 
+  const getContestVisitSource = () => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = (params.get('ref') || '').toLowerCase();
+      if (ref === 'invite') {
+        sessionStorage.setItem(`arena_contest_via_${slug}`, 'INVITE_LINK');
+        return 'INVITE_LINK';
+      }
+      return sessionStorage.getItem(`arena_contest_via_${slug}`) || 'DIRECT';
+    } catch (e) {
+      return 'DIRECT';
+    }
+  };
+
   useEffect(() => {
     fetchContest();
+    if (slug) {
+      const visitKey = `arena_contest_visited_${slug}`;
+      const source = getContestVisitSource();
+      try {
+        if (!sessionStorage.getItem(visitKey)) {
+          sessionStorage.setItem(visitKey, '1');
+          arenaApi.trackContestInviteVisit(slug, {
+            source,
+            sessionKey: getAnonymousVisitSessionKey()
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
   }, [slug]);
 
   const handleRegister = async () => {
@@ -64,7 +91,7 @@ export function ContestViewPage() {
     try {
       setRegistering(true);
       setError(null);
-      const res = await arenaApi.registerContest(slug, passcode);
+      const res = await arenaApi.registerContest(slug, passcode, getContestVisitSource());
       if (res.success) {
         await fetchContest();
       }
@@ -85,9 +112,10 @@ export function ContestViewPage() {
   };
 
   const handleCopy = () => {
-    const url = contest?.shareUrl || window.location.href;
+    const url = contest?.shareUrl || `${window.location.origin}/contest/${slug}?ref=invite&ch=copy`;
     navigator.clipboard.writeText(url);
     setCopied(true);
+    arenaApi.trackContestInviteShare(slug, 'copy').catch(() => {});
     setTimeout(() => setCopied(false), 2500);
   };
 
@@ -190,6 +218,7 @@ export function ContestViewPage() {
               href={contest.whatsappShareUrl || '#'}
               target="_blank"
               rel="noreferrer"
+              onClick={() => arenaApi.trackContestInviteShare(slug, 'whatsapp').catch(() => {})}
               className="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-zinc-300 font-medium text-xs border border-zinc-700 transition-colors flex items-center gap-1.5"
             >
               <MessageSquare className="w-4 h-4" />
