@@ -193,7 +193,7 @@ export const arenaApi = {
   forfeitMatch: (roomCode) =>
     arenaRequest(`/api/arena/battle/${roomCode}/forfeit`, { method: 'POST' }),
 
-  // Flash Coding Series Tournament
+  // Tournament Series Endpoints
   getTournamentOverview: () =>
     arenaRequest('/api/arena/tournament/overview', { method: 'GET' }),
 

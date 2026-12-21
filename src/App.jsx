@@ -107,7 +107,7 @@ export function App() {
           }
         />
 
-        {/* Flagship Flash Coding Series 2026 */}
+        {/* Tournament Series & Contests */}
         <Route
           path="/series"
           element={

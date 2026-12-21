@@ -173,7 +173,7 @@ export function BattleRoomPage() {
       });
 
     return () => { isMounted = false; };
-  }, [roomCode, language]);
+  }, [roomCode, language, currentUserId]);
 
   // 3. Auto-cache code every 2 seconds to sessionStorage
   useEffect(() => {

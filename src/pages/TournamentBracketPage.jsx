@@ -5,6 +5,8 @@ import arenaApi from '../api/arenaApi';
 export function TournamentBracketPage() {
   const [selectedRound, setSelectedRound] = useState(1);
   const [matches, setMatches] = useState([]);
+  const [bracketTitle, setBracketTitle] = useState(null);
+  const [bracketSize, setBracketSize] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -14,8 +16,12 @@ export function TournamentBracketPage() {
         const res = await arenaApi.getTournamentBracket();
         if (res.success && Array.isArray(res.matches)) {
           setMatches(res.matches);
+          setBracketTitle(res.title || null);
+          setBracketSize(res.bracketSize || null);
         } else {
           setMatches([]);
+          setBracketTitle(null);
+          setBracketSize(null);
         }
       } catch (err) {
         setMatches([]);
@@ -36,14 +42,14 @@ export function TournamentBracketPage() {
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span className="text-xs font-mono font-semibold text-zinc-400 uppercase tracking-wider">
-              Single-Elimination Draw (K=512)
+              {bracketSize ? `Single-Elimination Draw (K=${bracketSize})` : 'Single-Elimination Knockout Draw'}
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-zinc-100 tracking-tight mt-1">
-            Flash Coding Series 2026 Bracket
+            {bracketTitle ? `${bracketTitle} Bracket` : 'Tournament Knockout Bracket'}
           </h1>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Orthogonal power-of-two draw. Seed 1 faces Seed 512, Seed 2 faces Seed 511.
+            Symmetric power-of-two seeding fetched live from active tournament matches.
           </p>
         </div>
 
@@ -87,15 +93,15 @@ export function TournamentBracketPage() {
           <div>
             <h3 className="text-sm font-semibold text-zinc-200">Bracket Seeding Pending</h3>
             <p className="text-xs text-zinc-400 mt-1 max-w-md mx-auto leading-relaxed">
-              Knockout fixtures will generate immediately upon Day 1 Qualifying Quiz completion on Nov 28. The top 512 contenders will be auto-seeded into the draw.
+              Knockout fixtures will appear here once qualifying rounds finish and the organizer generates the live tournament bracket.
             </p>
           </div>
           <div className="pt-2">
             <a
-              href="/series/quiz"
+              href="/series"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-colors"
             >
-              <span>Take Stage 1 Quiz</span>
+              <span>Browse Tournament Series</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </a>
           </div>
