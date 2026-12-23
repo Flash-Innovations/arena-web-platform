@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal, Trophy, ArrowUpRight, LogOut, User as UserIcon, Eye } from 'lucide-react';
+import { Terminal, Trophy, LogOut, User as UserIcon, Eye } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import GladiatorBadge from '../common/GladiatorBadge';
 
@@ -69,17 +69,6 @@ export function ArenaNavbar() {
               <span>Spectator: <strong className="text-zinc-200">{spectatorQuota.remaining}/3</strong></span>
             </div>
           )}
-
-          {/* Training Deck Link */}
-          <a
-            href="https://student.flashedu.in"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 border border-zinc-800 transition-colors"
-          >
-            <span>Student Portal</span>
-            <ArrowUpRight className="w-3 h-3 text-zinc-500" />
-          </a>
 
           {/* Authentication State */}
           {isAuthenticated ? (
