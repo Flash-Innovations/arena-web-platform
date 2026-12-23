@@ -11,6 +11,7 @@ export function ArenaNavbar() {
 
   const navItems = [
     { label: 'Duels & Lobby', path: '/' },
+    { label: 'Leaderboard', path: '/leaderboard' },
     { label: 'Tournament Series', path: '/series' },
     { label: 'Contest Studio', path: '/contest/studio' }
   ];

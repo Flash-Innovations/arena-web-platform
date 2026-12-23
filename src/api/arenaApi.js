@@ -299,6 +299,15 @@ export const arenaApi = {
   getContestLeaderboard: (slug) =>
     arenaRequest(`/api/arena/contest/${slug}/leaderboard`, { method: 'GET' }),
 
+  // Global & Campus Leaderboards
+  getGlobalLeaderboard: (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return arenaRequest(`/api/arena/leaderboard${query ? `?${query}` : ''}`, { method: 'GET' });
+  },
+
+  getCollegeLeaderboard: (limit = 50) =>
+    arenaRequest(`/api/arena/leaderboard/colleges?limit=${limit}`, { method: 'GET' }),
+
   // Gladiator Esports Profile & Recruiter Passport
   getGladiatorProfile: (identifier) =>
     arenaRequest(`/api/arena/profile/${encodeURIComponent(identifier)}`, { method: 'GET' }),

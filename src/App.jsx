@@ -18,6 +18,7 @@ import { TournamentHubPage } from './pages/TournamentHubPage';
 import { TournamentQuizPage } from './pages/TournamentQuizPage';
 import { TournamentBracketPage } from './pages/TournamentBracketPage';
 import { GladiatorProfilePage } from './pages/GladiatorProfilePage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
 
 export function App() {
   return (
@@ -145,6 +146,18 @@ export function App() {
         />
 
         {/* Gladiator Esports Profile & Recruiter Passport */}
+        <Route
+          path="/leaderboard"
+          element={
+            <>
+              <ArenaNavbar />
+              <main className="flex-1">
+                <LeaderboardPage />
+              </main>
+            </>
+          }
+        />
+
         <Route
           path="/u/:username"
           element={
