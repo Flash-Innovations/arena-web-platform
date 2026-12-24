@@ -37,10 +37,10 @@ const CATEGORIES = [
   'Binary Search'
 ];
 
-export function CreateBattleModal({ isOpen, onClose, onCreated }) {
+export function CreateBattleModal({ isOpen, onClose, onCreated, challengedHandle = '' }) {
   const { isAuthenticated, openAuthModal } = useAuth();
   const [queueType, setQueueType] = useState('RANKED');
-  const [isPublicLobby, setIsPublicLobby] = useState(true);
+  const [isPublicLobby, setIsPublicLobby] = useState(() => !challengedHandle);
   const [gameMode, setGameMode] = useState('SPEED_DSA');
   const [difficulty, setDifficulty] = useState('MEDIUM');
   const [category, setCategory] = useState('Any Topic');
@@ -89,7 +89,8 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
         category: category === 'Any Topic' ? 'ALL' : category,
         durationMinutes: Number(durationMinutes),
         isCustomProblem,
-        isPublicLobby
+        isPublicLobby,
+        ...(challengedHandle ? { challengedHandle } : {})
       };
 
       if (isCustomProblem) {

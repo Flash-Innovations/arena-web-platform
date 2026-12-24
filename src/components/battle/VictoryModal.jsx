@@ -1,28 +1,33 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowRight,
   Share2,
-  RefreshCw,
   CheckCircle2,
   XCircle,
   Trophy,
   TrendingUp,
   TrendingDown,
   Code2,
-  Eye,
   ShieldCheck,
   ChevronDown,
   ChevronUp,
   Swords,
   Clock,
-  AlertCircle
+  AlertCircle,
+  Zap,
+  Award,
+  Users,
+  ExternalLink
 } from 'lucide-react';
 import { arenaApi } from '../../api/arenaApi';
+import { useAuth } from '../../context/AuthContext';
+import { useMatchmaking } from '../../context/MatchmakingContext';
+import { MatchResultCard } from './MatchResultCard';
 import GladiatorBadge from '../common/GladiatorBadge';
 
 export function VictoryModal({
   isOpen,
+  onClose,
   isWinner,
   match,
   winReason,
@@ -34,10 +39,13 @@ export function VictoryModal({
   onRematchUpdate
 }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { startMatchmaking } = useMatchmaking();
   const [rematchLoading, setRematchLoading] = useState(false);
   const [rematchError, setRematchError] = useState('');
   const [localRematch, setLocalRematch] = useState(() => rematchState || match?.rematch || { status: 'NONE' });
   const [showReview, setShowReview] = useState(false);
+  const [showResultCard, setShowResultCard] = useState(false);
   const [reviewData, setReviewData] = useState(null);
   const [loadingReview, setLoadingReview] = useState(false);
 
@@ -51,8 +59,29 @@ export function VictoryModal({
 
   if (!isOpen) return null;
 
-  const isCasual = match?.queueType === 'CASUAL' || Boolean(match?.isAiRival);
+  const isCasual = match?.queueType === 'CASUAL' || Boolean(match?.isAiRival) || Boolean(match?.isSoloChallenge);
   const isDraw = !match?.winnerId || winReason === 'TIEBREAKER_SEED';
+  const myUsername = user?.publicProfile?.username || '';
+  const allUnlocked = Array.isArray(match?.newlyUnlockedAchievements) ? match.newlyUnlockedAchievements : [];
+  const myUnlockedAchievements = currentUserId
+    ? allUnlocked.filter((a) => !a.userId || a.userId.toString() === currentUserId.toString())
+    : [];
+
+  const handleInstantPlayAgain = () => {
+    if (typeof onClose === 'function') onClose();
+    navigate('/');
+    startMatchmaking(isCasual ? 'CASUAL' : 'RANKED');
+  };
+
+  const handleOpenFullReview = () => {
+    if (typeof onClose === 'function') onClose();
+    navigate(`/battle/${match?.roomCode}/review`);
+  };
+
+  const handleChallengeFriend = () => {
+    if (typeof onClose === 'function') onClose();
+    navigate(myUsername ? `/?challenge=${encodeURIComponent(myUsername)}` : '/?challenge=friend');
+  };
 
   const myIdStr = currentUserId ? currentUserId.toString() : '';
   const requesterIdStr = localRematch?.requestedBy ? localRematch.requestedBy.toString() : '';
@@ -182,7 +211,7 @@ export function VictoryModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className={`relative w-full ${showReview ? 'max-w-2xl' : 'max-w-sm'} rounded-xl bg-zinc-900 border border-zinc-800 p-6 space-y-5 shadow-2xl transition-all my-8`}>
+      <div className={`relative w-full ${showReview || showResultCard ? 'max-w-2xl' : 'max-w-md'} rounded-xl bg-zinc-900 border border-zinc-800 p-6 space-y-4 shadow-2xl transition-all my-8`}>
         {/* Status Indicator */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
@@ -252,19 +281,55 @@ export function VictoryModal({
           )}
         </div>
 
-        {/* Toggle Post-Match Code Review */}
-        <div className="pt-1">
+        {/* Unlocked Achievements Toast Inside Post-Match Modal */}
+        {myUnlockedAchievements.length > 0 && (
+          <div className="p-3 rounded-lg bg-amber-950/30 border border-amber-500/40 space-y-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-amber-300 uppercase">
+              <Award className="w-3.5 h-3.5" />
+              <span>Unlocked {myUnlockedAchievements.length} Achievement{myUnlockedAchievements.length > 1 ? 's' : ''}</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {myUnlockedAchievements.map((a, idx) => (
+                <span
+                  key={`${a.key}_${idx}`}
+                  className="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[11px] font-semibold text-zinc-100"
+                >
+                  {a.title}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Downloadable Result Card Preview Toggle */}
+        {showResultCard && (
+          <MatchResultCard
+            match={match}
+            viewerUserId={currentUserId}
+            viewerUsername={myUsername}
+          />
+        )}
+
+        {/* Quick Review & Permanent Summary Links */}
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            onClick={handleOpenFullReview}
+            className="py-2 px-3 rounded-lg bg-zinc-800/90 hover:bg-zinc-800 text-zinc-200 text-xs font-mono flex items-center justify-center gap-1.5 border border-zinc-700 transition-colors cursor-pointer"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Review Solutions</span>
+          </button>
+
           <button
             type="button"
             onClick={loadReviewData}
             disabled={loadingReview}
-            className="w-full py-2 px-3 rounded-lg bg-zinc-800/90 hover:bg-zinc-800 text-zinc-300 hover:text-zinc-100 text-xs font-mono flex items-center justify-between border border-zinc-700 transition-colors cursor-pointer"
+            className="py-2 px-3 rounded-lg bg-zinc-800/90 hover:bg-zinc-800 text-zinc-300 hover:text-zinc-100 text-xs font-mono flex items-center justify-center gap-1.5 border border-zinc-700 transition-colors cursor-pointer"
           >
-            <div className="flex items-center gap-2">
-              <Code2 className="w-3.5 h-3.5 text-amber-400" />
-              <span>{showReview ? 'Hide Code Diff & Analysis' : 'Review Code Diff & Complexity'}</span>
-            </div>
-            {showReview ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            <Code2 className="w-3.5 h-3.5 text-amber-400" />
+            <span>{showReview ? 'Hide Quick Diff' : 'Quick Diff'}</span>
+            {showReview ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
           </button>
         </div>
 
@@ -404,35 +469,64 @@ export function VictoryModal({
 
         {/* Primary Action Buttons */}
         <div className="space-y-2 pt-1">
-          {!isMyRequest && !isIncomingRequest && !isAccepted && (
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={handleRequestRematch}
-              disabled={rematchLoading}
-              className="w-full py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+              onClick={handleInstantPlayAgain}
+              className="py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <Swords className="w-3.5 h-3.5" />
-              <span>{rematchLoading ? 'Sending Challenge...' : 'Rematch with Fresh Problem'}</span>
+              <Zap className="w-3.5 h-3.5" />
+              <span>Play Again</span>
             </button>
-          )}
 
-          {isWinner && (
+            {!isMyRequest && !isIncomingRequest && !isAccepted && !match?.isAiRival && !match?.isSoloChallenge ? (
+              <button
+                type="button"
+                onClick={handleRequestRematch}
+                disabled={rematchLoading}
+                className="py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+              >
+                <Swords className="w-3.5 h-3.5" />
+                <span>{rematchLoading ? 'Sending...' : 'Rematch'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleChallengeFriend}
+                className="py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Challenge a Friend</span>
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={handleShareWhatsApp}
-              className="w-full py-2 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-zinc-200 font-medium text-xs border border-zinc-700/80 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              onClick={() => setShowResultCard((v) => !v)}
+              className="py-2 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-zinc-200 font-medium text-xs border border-zinc-700/80 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>Share Result on WhatsApp</span>
+              <Share2 className="w-3.5 h-3.5 text-emerald-400" />
+              <span>{showResultCard ? 'Hide Share Card' : 'Share Result'}</span>
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={handleChallengeFriend}
+              className="py-2 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-zinc-200 font-medium text-xs border border-zinc-700/80 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <Users className="w-3.5 h-3.5 text-amber-400" />
+              <span>Challenge a Friend</span>
+            </button>
+          </div>
 
           <button
             type="button"
             onClick={handleReturnLobby}
             className="w-full py-1.5 text-zinc-400 hover:text-zinc-200 text-xs font-medium transition-colors cursor-pointer"
           >
-            Return to Arena Lobby
+            Return to Arena
           </button>
         </div>
       </div>

@@ -23,7 +23,8 @@ import {
   Lock,
   Activity,
   FileText,
-  Edit3
+  Edit3,
+  Swords
 } from 'lucide-react';
 import arenaApi from '../api/arenaApi';
 import { useAuth } from '../context/AuthContext';
@@ -98,6 +99,7 @@ export function GladiatorProfilePage() {
   const algorithmicMastery = profileData?.algorithmicMastery || [];
   const trophies = profileData?.trophies || [];
   const recentDuels = profileData?.recentDuels || [];
+  const headToHead = profileData?.headToHead || null;
 
   const isOwner = Boolean(
     profileData?.isOwner ||
@@ -323,7 +325,17 @@ export function GladiatorProfilePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {!isOwner && profile?.username && (
+                <Link
+                  to={`/?challenge=${encodeURIComponent(profile.username)}`}
+                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition-colors flex items-center gap-1.5 shadow-sm"
+                >
+                  <Swords className="w-3.5 h-3.5" />
+                  <span>Challenge Player</span>
+                </Link>
+              )}
+
               <button
                 type="button"
                 onClick={handleCopyLink}
@@ -548,21 +560,30 @@ export function GladiatorProfilePage() {
         </div>
       </section>
 
-      {/* 4. Esports Trophy Cabinet */}
+      {/* 4. Esports Trophy Cabinet & Persistent Achievements */}
       <section className="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-4">
-        <div>
-          <h2 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-400" />
-            <span>Trophy Cabinet & Collegiate Honors</span>
-          </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">Verified algorithmic milestones and national competition honors.</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-amber-400" />
+              <span>Trophy Cabinet &amp; Verified Achievements</span>
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Ranked milestones, streaks, promotions, and practice badges ({trophies.filter((t) => t.unlocked).length}/{trophies.length} unlocked).
+            </p>
+          </div>
+          {combatRecord.personalBests?.fastestSolveSeconds && (
+            <span className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-emerald-400">
+              Fastest Ranked Solve: {Math.floor(combatRecord.personalBests.fastestSolveSeconds / 60)}m {String(combatRecord.personalBests.fastestSolveSeconds % 60).padStart(2, '0')}s
+            </span>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
           {trophies.map((tr) => (
             <div
-              key={tr.id}
-              className={`p-4 rounded-xl border space-y-2 transition-all ${
+              key={tr.id || tr.key}
+              className={`p-3.5 rounded-xl border space-y-2 transition-all ${
                 tr.unlocked
                   ? 'bg-zinc-950/70 border-zinc-800 hover:border-zinc-700'
                   : 'bg-zinc-950/30 border-zinc-900 opacity-50'
@@ -570,13 +591,13 @@ export function GladiatorProfilePage() {
             >
               <div className="flex items-center justify-between">
                 <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-950"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-950"
                   style={{ backgroundColor: tr.unlocked ? tr.tierColor : '#3f3f46' }}
                 >
                   <Award className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase">
-                  {tr.category}
+                  {tr.scope || tr.category}
                 </span>
               </div>
               <div>
@@ -587,6 +608,35 @@ export function GladiatorProfilePage() {
           ))}
         </div>
       </section>
+
+      {/* Head-to-Head Rivalry vs Current Signed-In Gladiator */}
+      {!isOwner && headToHead && headToHead.totalEncounters > 0 && (
+        <section className="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Swords className="w-4 h-4 text-rose-400" />
+              <h2 className="text-sm font-bold text-zinc-100">Your Head-to-Head Rivalry vs {profile.name}</h2>
+            </div>
+            <span className="text-xs font-mono text-zinc-400">
+              {headToHead.totalEncounters} Encounters ({headToHead.rankedEncounters} Ranked)
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 text-center font-mono text-xs">
+            <div>
+              <span className="text-[10px] text-zinc-500 block">YOUR WINS</span>
+              <strong className="text-base text-emerald-400">{headToHead.winsA} ({headToHead.winRateA}%)</strong>
+            </div>
+            <div>
+              <span className="text-[10px] text-zinc-500 block">DRAWS</span>
+              <strong className="text-base text-amber-400">{headToHead.draws}</strong>
+            </div>
+            <div>
+              <span className="text-[10px] text-zinc-500 block">THEIR WINS</span>
+              <strong className="text-base text-sky-400">{headToHead.winsB} ({headToHead.winRateB}%)</strong>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 5. Recent Duels & Code Vault */}
       <section className="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-4">

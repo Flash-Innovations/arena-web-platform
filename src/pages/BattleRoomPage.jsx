@@ -810,6 +810,15 @@ export function BattleRoomPage() {
           setWinReason(res.winReason || 'FIRST_AC');
           setRatingChange(res.ratingChange);
           setNewRating(res.newRating);
+          setMatch((prev) => prev ? {
+            ...prev,
+            status: 'COMPLETED',
+            winnerId: res.winnerId || prev.winnerId,
+            winReason: res.winReason || 'FIRST_AC',
+            newlyUnlockedAchievements: res.newlyUnlockedAchievements || prev.newlyUnlockedAchievements || [],
+            player1: isP1 ? { ...prev.player1, submissionCount: res.submissionCount, solveTimeSeconds: res.solveTimeSeconds, ratingChange: res.ratingChange, newRating: res.newRating } : prev.player1,
+            player2: isP2 ? { ...prev.player2, submissionCount: res.submissionCount, solveTimeSeconds: res.solveTimeSeconds, ratingChange: res.ratingChange, newRating: res.newRating } : prev.player2
+          } : prev);
           setIsVictoryModalOpen(true);
           if (document.fullscreenElement) {
             document.exitFullscreen().catch(() => {});

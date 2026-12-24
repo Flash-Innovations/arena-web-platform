@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   ArrowRight,
@@ -40,9 +40,12 @@ export function ArenaLobbyPage() {
     acceptAiSparring
   } = useMatchmaking();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const challengeParam = (searchParams.get('challenge') || '').trim();
+  const [challengedHandle, setChallengedHandle] = useState(challengeParam);
   const [roomCodeInput, setRoomCodeInput] = useState('');
   const [quickQueueType, setQuickQueueType] = useState('RANKED');
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(() => Boolean(challengeParam));
   const [openBattles, setOpenBattles] = useState([]);
   const [publicContests, setPublicContests] = useState([]);
   const [featuredContest, setFeaturedContest] = useState(null);
@@ -73,6 +76,13 @@ export function ArenaLobbyPage() {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (challengeParam) {
+      setChallengedHandle(challengeParam);
+      setIsCreateModalOpen(true);
+    }
+  }, [challengeParam]);
 
   useEffect(() => {
     loadLobbyData();
@@ -180,6 +190,43 @@ export function ArenaLobbyPage() {
           </button>
         </div>
       </div>
+
+      {/* Personalized Challenge Banner (?challenge=<handle>) */}
+      {challengedHandle && (
+        <div className="p-3.5 rounded-xl bg-amber-950/25 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs">
+            <Swords className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>
+              Direct Challenge Mode: Create a duel room and send the invite link to{' '}
+              <strong className="text-amber-300 font-mono">
+                {challengedHandle === 'friend' ? 'your friend' : `@${challengedHandle}`}
+              </strong>.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold cursor-pointer"
+            >
+              Configure Duel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setChallengedHandle('');
+                const next = new URLSearchParams(searchParams);
+                next.delete('challenge');
+                setSearchParams(next);
+              }}
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 cursor-pointer"
+              aria-label="Dismiss challenge banner"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Active Quick Match Queue Bar */}
       {isMatchmaking && !isSparringAiInBackground && (
@@ -537,6 +584,7 @@ export function ArenaLobbyPage() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onCreated={loadLobbyData}
+        challengedHandle={challengedHandle}
       />
     </div>
   );

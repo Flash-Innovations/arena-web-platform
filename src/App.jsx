@@ -9,6 +9,7 @@ import { BackgroundQueuePill } from './components/battle/BackgroundQueuePill';
 import { ArenaNavbar } from './components/layout/ArenaNavbar';
 import { ArenaLobbyPage } from './pages/ArenaLobbyPage';
 import { BattleRoomPage } from './pages/BattleRoomPage';
+import { MatchReviewPage } from './pages/MatchReviewPage';
 import { ContestStudioPage } from './pages/ContestStudioPage';
 import { ContestViewPage } from './pages/ContestViewPage';
 import { ContestHostDeckPage } from './pages/ContestHostDeckPage';
@@ -40,8 +41,19 @@ export function App() {
           }
         />
 
-        {/* 1v1 Battle Arena Duel Room */}
+        {/* 1v1 Battle Arena Duel Room & Permanent Match Review */}
         <Route path="/battle/:roomCode" element={<BattleRoomPage />} />
+        <Route
+          path="/battle/:roomCode/review"
+          element={
+            <>
+              <ArenaNavbar />
+              <main className="flex-1">
+                <MatchReviewPage />
+              </main>
+            </>
+          }
+        />
 
         {/* Student Contest Studio & Contests */}
         <Route
