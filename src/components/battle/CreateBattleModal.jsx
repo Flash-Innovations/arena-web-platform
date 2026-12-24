@@ -28,11 +28,13 @@ const GAME_MODES = [
 
 const CATEGORIES = [
   'Any Topic',
-  'Arrays & Hash Maps',
-  'Two Pointers & Sliding Window',
-  'Stacks & Queues',
+  'Arrays',
+  'Greedy',
+  'Strings',
+  'Dynamic Programming',
   'Trees & Graphs',
-  'Dynamic Programming'
+  'Math',
+  'Binary Search'
 ];
 
 export function CreateBattleModal({ isOpen, onClose, onCreated }) {
@@ -84,7 +86,7 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
         queueType,
         gameMode,
         difficulty,
-        category: category === 'Any Topic' ? 'All' : category,
+        category: category === 'Any Topic' ? 'ALL' : category,
         durationMinutes: Number(durationMinutes),
         isCustomProblem,
         isPublicLobby

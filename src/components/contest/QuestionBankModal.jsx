@@ -17,16 +17,14 @@ const DIFFICULTIES = ['ALL', 'EASY', 'MEDIUM', 'HARD'];
 
 const CODING_CATEGORIES = [
   'ALL',
-  'Arrays & Hashing',
-  'Two Pointers',
-  'Sliding Window',
-  'Stack',
-  'Binary Search',
-  'Linked List',
-  'Trees & Graphs',
-  'Dynamic Programming',
+  'Arrays',
   'Greedy',
-  'Math & Geometry'
+  'Strings',
+  'Dynamic Programming',
+  'Trees & Graphs',
+  'Math',
+  'Binary Search',
+  'SQL'
 ];
 
 const MCQ_CATEGORIES = [
@@ -399,6 +397,14 @@ export function QuestionBankModal({
                           <span className="text-xs font-mono text-zinc-400">
                             {p.category || (isMcqStage ? 'MCQ' : 'DSA')}
                           </span>
+                          {!isMcqStage && Array.isArray(p.tags) && p.tags
+                            .filter((t) => !['dsa', 'algorithms', 'apps-benchmark', 'easy', 'medium', 'hard', 'dev'].includes(String(t).toLowerCase()))
+                            .slice(0, 3)
+                            .map((t) => (
+                              <span key={t} className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">
+                                {t}
+                              </span>
+                            ))}
                           {!isMcqStage && p.testCasesCount > 0 && (
                             <span className="text-[11px] font-mono text-zinc-500">
                               ({p.testCasesCount} test cases)
