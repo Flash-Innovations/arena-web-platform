@@ -310,7 +310,7 @@ export function ArenaLobbyPage() {
                 <thead>
                   <tr className="border-b border-zinc-800 bg-zinc-900/60 text-zinc-400 font-mono text-[11px]">
                     <th className="py-2.5 px-4 font-medium">Room</th>
-                    <th className="py-2.5 px-4 font-medium">Problem / Focus</th>
+                    <th className="py-2.5 px-4 font-medium">Topic</th>
                     <th className="py-2.5 px-4 font-medium">Stakes</th>
                     <th className="py-2.5 px-4 font-medium">Mode</th>
                     <th className="py-2.5 px-4 font-medium">Tier / Time</th>
@@ -334,8 +334,8 @@ export function ArenaLobbyPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4 font-medium text-zinc-200">
-                        <div className="line-clamp-1">{b.problemTitle || 'Random Challenge'}</div>
-                        <span className="text-[11px] text-zinc-500 font-mono">{b.category || 'DSA'}</span>
+                        <div className="line-clamp-1">{b.category || 'Any Topic'}</div>
+                        <span className="text-[11px] text-zinc-500 font-mono">Question revealed on start</span>
                       </td>
                       <td className="py-3 px-4">
                         <span

@@ -175,6 +175,25 @@ export function BattleRoomPage() {
     return () => { isMounted = false; };
   }, [roomCode, language, currentUserId]);
 
+  // 2b. Reveal problem & starter code once the duel transitions from waiting/check-in to IN_PROGRESS
+  useEffect(() => {
+    if (match?.status !== 'IN_PROGRESS' || problem) return;
+    let isMounted = true;
+    arenaApi.getMatch(roomCode)
+      .then((res) => {
+        if (!isMounted || !res?.success) return;
+        if (res.match) setMatch(res.match);
+        if (res.problem) {
+          setProblem(res.problem);
+          if (!code && res.problem?.starterCode?.[language]) {
+            setCode(res.problem.starterCode[language]);
+          }
+        }
+      })
+      .catch(() => {});
+    return () => { isMounted = false; };
+  }, [match?.status, problem, roomCode, language]);
+
   // 3. Auto-cache code every 2 seconds to sessionStorage
   useEffect(() => {
     if (!roomCode || !code) return;
@@ -1036,7 +1055,10 @@ export function BattleRoomPage() {
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-zinc-100 tracking-tight">Ready Up for Duel</h1>
             <p className="text-xs text-zinc-400 font-mono">
-              Room Code: <strong className="text-zinc-200 tracking-widest">{roomCode}</strong> · Duration: {match?.durationMinutes || 15}m
+              Room Code: <strong className="text-zinc-200 tracking-widest">{roomCode}</strong> · Topic: <strong className="text-zinc-200">{match?.category || 'Any Topic'}</strong> · {match?.difficulty || 'MEDIUM'} · {match?.durationMinutes || 15}m
+            </p>
+            <p className="text-[11px] text-zinc-500 font-mono">
+              The exact problem arrives when the duel starts.
             </p>
           </div>
 
