@@ -6,17 +6,42 @@ import {
   Search,
   Trophy,
   ChevronRight,
-  Swords
+  Swords,
+  Zap,
+  Loader2,
+  Bot,
+  X
 } from 'lucide-react';
 import CreateBattleModal from '../components/battle/CreateBattleModal';
 import GladiatorBadge from '../components/common/GladiatorBadge';
 import { useAuth } from '../context/AuthContext';
+import { useMatchmaking } from '../context/MatchmakingContext';
 import arenaApi from '../api/arenaApi';
+
+function formatCadenceLabel(cadence) {
+  switch (cadence) {
+    case 'DAILY_CHALLENGE': return 'Daily Challenge';
+    case 'DAILY_CONTEST': return 'Daily Contest';
+    case 'WEEKLY_TOURNAMENT': return 'Weekly Tournament';
+    case 'MONTHLY_CAMPUS': return 'Monthly Campus';
+    default: return null;
+  }
+}
 
 export function ArenaLobbyPage() {
   const { user, isAuthenticated } = useAuth();
+  const {
+    isMatchmaking,
+    matchmakingQueueType,
+    searchTimer,
+    isSparringAiInBackground,
+    startMatchmaking,
+    cancelMatchmaking,
+    acceptAiSparring
+  } = useMatchmaking();
 
   const [roomCodeInput, setRoomCodeInput] = useState('');
+  const [quickQueueType, setQuickQueueType] = useState('RANKED');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [openBattles, setOpenBattles] = useState([]);
   const [publicContests, setPublicContests] = useState([]);
@@ -111,6 +136,37 @@ export function ArenaLobbyPage() {
             />
           </form>
 
+          {/* Quick Match Queue Control */}
+          <div className="flex items-center rounded-lg bg-zinc-900/90 border border-zinc-800 p-0.5">
+            {['RANKED', 'CASUAL'].map((qt) => (
+              <button
+                key={qt}
+                type="button"
+                onClick={() => setQuickQueueType(qt)}
+                className={`px-2 py-1 rounded text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
+                  quickQueueType === qt
+                    ? 'bg-zinc-800 text-amber-300'
+                    : 'text-zinc-500 hover:text-zinc-300'
+                }`}
+              >
+                {qt}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => startMatchmaking(quickQueueType)}
+              disabled={isMatchmaking}
+              className="ml-1 px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-zinc-950 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {isMatchmaking ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Zap className="w-3.5 h-3.5" />
+              )}
+              <span>{isMatchmaking ? 'Searching...' : 'Quick Match'}</span>
+            </button>
+          </div>
+
           {/* Create Duel Trigger */}
           <button
             onClick={() => setIsCreateModalOpen(true)}
@@ -124,6 +180,49 @@ export function ArenaLobbyPage() {
           </button>
         </div>
       </div>
+
+      {/* Active Quick Match Queue Bar */}
+      {isMatchmaking && !isSparringAiInBackground && (
+        <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs">
+            <Loader2 className="w-4 h-4 text-amber-400 animate-spin shrink-0" />
+            <div className="space-y-0.5">
+              <div className="font-semibold text-zinc-100 flex items-center gap-2">
+                <span>Searching for {matchmakingQueueType === 'RANKED' ? 'Ranked' : 'Casual'} opponent...</span>
+                <span className="font-mono text-amber-300">
+                  {String(Math.floor(searchTimer / 60)).padStart(2, '0')}:{String(searchTimer % 60).padStart(2, '0')}
+                </span>
+              </div>
+              <p className="text-[11px] text-zinc-400">
+                {searchTimer >= 60
+                  ? 'No human opponent joined within 60 seconds. You can play a casual practice game with AI while we keep searching in the background.'
+                  : 'Checking open 1v1 rooms and compatible players. AI sparring unlocks after 60 seconds if no human joins.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {searchTimer >= 60 && (
+              <button
+                type="button"
+                onClick={acceptAiSparring}
+                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Bot className="w-3.5 h-3.5" />
+                <span>Play Casual vs AI</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={cancelMatchmaking}
+              className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-medium border border-zinc-700 flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Cancel</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Live Open Duels Section (Primary Lobby Table) */}
       <div className="space-y-3">
@@ -223,7 +322,16 @@ export function ArenaLobbyPage() {
                   {filteredBattles.map((b) => (
                     <tr key={b.roomCode} className="hover:bg-zinc-900/40 transition-colors group">
                       <td className="py-3 px-4 font-mono font-bold text-zinc-100">
-                        {b.roomCode}
+                        <div>{b.roomCode}</div>
+                        <span
+                          className={`inline-block mt-0.5 px-1.5 py-0.2 rounded text-[9px] font-mono font-semibold border ${
+                            b.occupiedSlots === 1
+                              ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/60'
+                              : 'bg-zinc-900 text-zinc-400 border-zinc-800'
+                          }`}
+                        >
+                          {b.occupiedSlots === 1 ? '1/2 Waiting' : '0/2 Open Room'}
+                        </span>
                       </td>
                       <td className="py-3 px-4 font-medium text-zinc-200">
                         <div className="line-clamp-1">{b.problemTitle || 'Random Challenge'}</div>
@@ -249,7 +357,14 @@ export function ArenaLobbyPage() {
                         {b.difficulty} · {b.durationMinutes || 15}m
                       </td>
                       <td className="py-3 px-4">
-                        <span className="text-zinc-200 font-medium">{b.hostName}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-zinc-200 font-medium">{b.hostName}</span>
+                          {b.isSystemHosted && (
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-mono uppercase bg-blue-950/70 text-blue-300 border border-blue-800/60">
+                              System
+                            </span>
+                          )}
+                        </div>
                         <span className="block text-[11px] text-zinc-500 truncate max-w-[140px]">{b.hostCollege}</span>
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -380,9 +495,16 @@ export function ArenaLobbyPage() {
                 className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 hover:border-zinc-700 transition-colors space-y-3"
               >
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold bg-zinc-800 text-zinc-300">
-                    {c.status.replace('_', ' ')}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold bg-zinc-800 text-zinc-300">
+                      {c.status.replace('_', ' ')}
+                    </span>
+                    {c.isSystemAutomated && formatCadenceLabel(c.automationCadence) && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-semibold bg-amber-950/60 text-amber-300 border border-amber-800/60">
+                        {formatCadenceLabel(c.automationCadence)}
+                      </span>
+                    )}
+                  </div>
                   <span className="text-zinc-500 text-[11px]">
                     {c.maxParticipants === 0 ? 'Unlimited' : `${c.participantCount}/${c.maxParticipants}`} Contenders
                   </span>

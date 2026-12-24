@@ -248,6 +248,11 @@ export const arenaApi = {
       body: JSON.stringify(payload)
     }),
 
+  startOpenStageChallenge: (slug, stageId) =>
+    arenaRequest(`/api/arena/contest/${slug}/stages/${stageId}/start-open`, {
+      method: 'POST'
+    }),
+
   updateStageQuestions: (slug, stageId, payload) =>
     arenaRequest(`/api/arena/contest/${slug}/stages/${stageId}/questions`, {
       method: 'PUT',

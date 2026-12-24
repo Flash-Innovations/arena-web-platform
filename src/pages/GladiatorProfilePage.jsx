@@ -374,6 +374,11 @@ export function GladiatorProfilePage() {
           <div className="text-xs text-zinc-400">
             <strong className="text-emerald-400">{combatRecord.winRate}%</strong> Win Rate ({combatRecord.wins}W / {combatRecord.losses}L)
           </div>
+          {(combatRecord.practiceMatchesPlayed || 0) > 0 && (
+            <div className="text-[11px] font-mono text-zinc-500 pt-0.5">
+              Practice / AI: {combatRecord.practiceMatchesPlayed} ({combatRecord.practiceMatchesWon || 0}W)
+            </div>
+          )}
         </div>
 
         {/* Win Streak */}

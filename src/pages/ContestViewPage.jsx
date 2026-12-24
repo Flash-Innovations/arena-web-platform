@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   Trophy,
   Users,
@@ -20,11 +20,13 @@ import { useAuth } from '../context/AuthContext';
 
 export function ContestViewPage() {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const { isAuthenticated, openAuthModal } = useAuth();
   const [contest, setContest] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
+  const [startingStageId, setStartingStageId] = useState(null);
   const [passcode, setPasscode] = useState('');
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'stages' | 'leaderboard'
@@ -120,7 +122,31 @@ export function ContestViewPage() {
   };
 
   if (loading) {
-    return (
+    const handleStartOpenStage = async (stageId) => {
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        title: 'Sign In to Solve Challenge',
+        message: 'Sign in with your account to launch this coding challenge and record your leaderboard score.'
+      });
+      return;
+    }
+
+    try {
+      setStartingStageId(stageId);
+      setError(null);
+      const res = await arenaApi.startOpenStageChallenge(slug, stageId);
+      if (res?.success && res.roomCode) {
+        navigate(`/battle/${res.roomCode}`);
+      }
+    } catch (err) {
+      setError(err.message || 'Could not launch stage challenge.');
+    } finally {
+      setStartingStageId(null);
+    }
+  };
+
+  return (
       <div className="max-w-5xl mx-auto px-4 py-20 text-center">
         <div className="w-8 h-8 mx-auto border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
         <p className="text-xs text-slate-400 mt-4 font-mono">Loading Arena Contest...</p>
@@ -129,7 +155,31 @@ export function ContestViewPage() {
   }
 
   if (error && !contest) {
-    return (
+    const handleStartOpenStage = async (stageId) => {
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        title: 'Sign In to Solve Challenge',
+        message: 'Sign in with your account to launch this coding challenge and record your leaderboard score.'
+      });
+      return;
+    }
+
+    try {
+      setStartingStageId(stageId);
+      setError(null);
+      const res = await arenaApi.startOpenStageChallenge(slug, stageId);
+      if (res?.success && res.roomCode) {
+        navigate(`/battle/${res.roomCode}`);
+      }
+    } catch (err) {
+      setError(err.message || 'Could not launch stage challenge.');
+    } finally {
+      setStartingStageId(null);
+    }
+  };
+
+  return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-4">
         <AlertCircle className="w-12 h-12 mx-auto text-rose-500" />
         <h2 className="text-xl font-bold text-white">Contest Not Found</h2>
@@ -140,6 +190,30 @@ export function ContestViewPage() {
       </div>
     );
   }
+
+  const handleStartOpenStage = async (stageId) => {
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        title: 'Sign In to Solve Challenge',
+        message: 'Sign in with your account to launch this coding challenge and record your leaderboard score.'
+      });
+      return;
+    }
+
+    try {
+      setStartingStageId(stageId);
+      setError(null);
+      const res = await arenaApi.startOpenStageChallenge(slug, stageId);
+      if (res?.success && res.roomCode) {
+        navigate(`/battle/${res.roomCode}`);
+      }
+    } catch (err) {
+      setError(err.message || 'Could not launch stage challenge.');
+    } finally {
+      setStartingStageId(null);
+    }
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 animate-fade-in">
@@ -325,6 +399,16 @@ export function ContestViewPage() {
                         <Swords className="w-3.5 h-3.5" />
                         <span>Enter Battle Room ({stage.myRoomCode})</span>
                       </Link>
+                    ) : ['OPEN_LEADERBOARD', 'CODE_GOLF', 'BUG_HUNTER_SOLO'].includes(stage.stageType) ? (
+                      <button
+                        type="button"
+                        onClick={() => handleStartOpenStage(stage.stageId)}
+                        disabled={startingStageId === stage.stageId}
+                        className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <Swords className="w-3.5 h-3.5" />
+                        <span>{startingStageId === stage.stageId ? 'Launching...' : 'Solve Challenge'}</span>
+                      </button>
                     ) : (
                       <div className="w-full py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400 font-mono text-[11px] text-center">
                         Awaiting Match Pairing
