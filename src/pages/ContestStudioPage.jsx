@@ -34,35 +34,35 @@ import { useAuth } from '../context/AuthContext';
 const AVAILABLE_STAGE_TYPES = [
   {
     type: 'MCQ_QUIZ',
-    name: 'Qualifier Quiz / Aptitude',
+    name: 'Aptitude Qualifier',
     icon: HelpCircle,
     color: 'bg-zinc-850 border-zinc-700 text-zinc-200',
-    description: 'Timed screening quiz to filter out bottom percentile quickly.'
+    description: 'Timed screening quiz to qualify top contenders.'
   },
   {
     type: 'SPEED_DSA_1V1',
-    name: '1v1 Knockout Bracket',
+    name: 'Knockout Tournament',
     icon: Swords,
     color: 'bg-zinc-850 border-zinc-700 text-zinc-200',
-    description: 'Single-elimination esports tournament tree (8, 16, 32, 64 survivors).'
+    description: 'Single-elimination 1v1 bracket (8, 16, 32, or 64 contenders).'
   },
   {
     type: 'OPEN_LEADERBOARD',
-    name: 'Open Contest Leaderboard',
+    name: 'Coding Contest',
     icon: Trophy,
     color: 'bg-zinc-850 border-zinc-700 text-zinc-200',
-    description: 'Multi-problem open contest with live LeetCode/Codeforces score.'
+    description: 'Open multi-problem contest with a live scoreboard.'
   },
   {
     type: 'BUG_HUNTER_DUEL',
-    name: 'Bug Hunter Reverse Debug',
+    name: 'Bug Hunter',
     icon: Bug,
     color: 'bg-zinc-850 border-zinc-700 text-zinc-200',
-    description: 'Contestants are given broken algorithms and race to fix edge cases.'
+    description: 'Contestants race to locate and fix bugs in code.'
   },
   {
     type: 'CODE_GOLF',
-    name: 'Code Golf Showdown',
+    name: 'Code Golf',
     icon: Code2,
     color: 'bg-zinc-850 border-zinc-700 text-zinc-200',
     description: 'Shortest clean code passing all tests wins the round.'
@@ -72,12 +72,12 @@ const AVAILABLE_STAGE_TYPES = [
 const PRESETS = [
   {
     id: 'FRIENDLY_DUEL',
-    title: '30s Friendly Clash',
-    badge: 'Quick Clash',
+    title: 'Quick Friendly Match',
+    badge: 'Quick Duel',
     description: 'Instant 1v1 sudden-death duel for campus friend groups.',
     setup: {
-      title: 'Friendly 1v1 Code Clash',
-      description: 'Single-elimination sudden-death duel. First to pass all test cases claims victory.',
+      title: 'Friendly 1v1 Code Duel',
+      description: 'First to pass all test cases claims victory.',
       stages: [
         {
           stageId: 'stg_clash_1',
@@ -88,8 +88,8 @@ const PRESETS = [
           cutoffValue: 1,
           bracketSize: 2,
           curatedProblemIds: [],
-      curatedMcqIds: [],
-      mcqQuestions: [],
+          curatedMcqIds: [],
+          mcqQuestions: [],
           rules: { fogOfWar: false, maxSubmissions: 0, speedMultiplier: 1.0, allowedLanguages: ['python', 'javascript', 'cpp', 'java'] }
         }
       ]
@@ -98,61 +98,61 @@ const PRESETS = [
   {
     id: 'CAMPUS_CUP',
     title: 'Campus Knockout Cup',
-    badge: 'Techfest Format',
-    description: 'Qualifier Aptitude Quiz into Top 16 single-elimination bracket.',
+    badge: 'Campus Tournament',
+    description: 'Aptitude qualifier into Top 16 single-elimination bracket.',
     setup: {
       title: 'Inter-College Knockout Cup 2026',
-      description: 'Round 1 screening quiz qualifies top 16 contestants into sudden-death 1v1 algorithmic bracket.',
+      description: 'Round 1 qualifier advances top 16 contenders into 1v1 knockout rounds.',
       stages: [
         {
           stageId: 'stg_cup_1',
           stageType: 'MCQ_QUIZ',
-          title: 'Round 1: CS & Aptitude Qualifier',
+          title: 'Round 1: Qualifier',
           durationMinutes: 15,
           cutoffType: 'TOP_N',
           cutoffValue: 16,
           bracketSize: 16,
           curatedProblemIds: [],
-      curatedMcqIds: [],
-      mcqQuestions: [],
+          curatedMcqIds: [],
+          mcqQuestions: [],
           rules: { fogOfWar: false, maxSubmissions: 1, speedMultiplier: 1.0, allowedLanguages: [] }
         },
         {
           stageId: 'stg_cup_2',
           stageType: 'SPEED_DSA_1V1',
-          title: 'Round 2: Top 16 Knockout Bracket',
+          title: 'Round 2: Knockouts',
           durationMinutes: 20,
           cutoffType: 'TOP_N',
           cutoffValue: 1,
           bracketSize: 16,
           curatedProblemIds: [],
-      curatedMcqIds: [],
-      mcqQuestions: [],
-          rules: { fogOfWar: true, maxSubmissions: 3, speedMultiplier: 1.5, allowedLanguages: ['python', 'javascript', 'cpp', 'java'] }
+          curatedMcqIds: [],
+          mcqQuestions: [],
+          rules: { fogOfWar: false, maxSubmissions: 3, speedMultiplier: 1.5, allowedLanguages: ['python', 'javascript', 'cpp', 'java'] }
         }
       ]
     }
   },
   {
     id: 'OPEN_LEETCODE',
-    title: 'Open Leaderboard Contest',
-    badge: 'ICPC / LeetCode',
-    description: 'Open multi-problem algorithmic scoreboard with penalty timer.',
+    title: 'Open Coding Contest',
+    badge: 'Classic Coding Contest',
+    description: 'Open multi-problem coding contest with a live leaderboard.',
     setup: {
-      title: 'Open Algorithmic Contest',
-      description: 'Solve curated problems to climb the live leaderboard. Speed and accuracy count.',
+      title: 'Open Coding Contest',
+      description: 'Solve curated problems to climb the live leaderboard.',
       stages: [
         {
           stageId: 'stg_open_1',
           stageType: 'OPEN_LEADERBOARD',
-          title: 'Round 1: Open Leaderboard',
+          title: 'Round 1: Coding Contest',
           durationMinutes: 90,
           cutoffType: 'TOP_N',
           cutoffValue: 3,
           bracketSize: 0,
           curatedProblemIds: [],
-      curatedMcqIds: [],
-      mcqQuestions: [],
+          curatedMcqIds: [],
+          mcqQuestions: [],
           rules: { fogOfWar: false, maxSubmissions: 0, speedMultiplier: 1.0, allowedLanguages: ['python', 'javascript', 'cpp', 'java'] }
         }
       ]
@@ -160,12 +160,12 @@ const PRESETS = [
   },
   {
     id: 'BUG_BASH',
-    title: 'Bug Hunter Reverse Debug',
-    badge: 'Reverse Engineering',
+    title: 'Bug Hunter',
+    badge: 'Debugging Challenge',
     description: 'Race to locate and fix broken edge cases in existing code.',
     setup: {
-      title: 'Bug Hunter Reverse Debug Bash',
-      description: 'Analyze faulty algorithms and rectify edge cases before opponent.',
+      title: 'Bug Hunter Debugging Challenge',
+      description: 'Find and fix the bugs before your opponent.',
       stages: [
         {
           stageId: 'stg_bug_1',
@@ -176,8 +176,8 @@ const PRESETS = [
           cutoffValue: 1,
           bracketSize: 8,
           curatedProblemIds: [],
-      curatedMcqIds: [],
-      mcqQuestions: [],
+          curatedMcqIds: [],
+          mcqQuestions: [],
           rules: { fogOfWar: false, maxSubmissions: 5, speedMultiplier: 1.0, allowedLanguages: ['python', 'javascript', 'cpp'] }
         }
       ]
@@ -206,7 +206,7 @@ export function ContestStudioPage() {
     {
       stageId: 'stg_1',
       stageType: 'MCQ_QUIZ',
-      title: 'Round 1: Screening Quiz',
+      title: 'Round 1: Qualifier',
       durationMinutes: 15,
       cutoffType: 'TOP_N',
       cutoffValue: 16,
@@ -224,7 +224,7 @@ export function ContestStudioPage() {
     {
       stageId: 'stg_2',
       stageType: 'SPEED_DSA_1V1',
-      title: 'Round 2: Top 16 Knockout Arena',
+      title: 'Round 2: Knockouts',
       durationMinutes: 20,
       cutoffType: 'TOP_N',
       cutoffValue: 8,
@@ -429,13 +429,13 @@ export function ContestStudioPage() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 mb-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            Contest Studio Architecture v2.2
+            Contest Studio
           </div>
           <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-            Design & Host Your Contest
+            Create Your Contest
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-            Drag-and-drop game stages, configure qualification brackets, curate Neon DB problem sets, and invite competitors.
+            Design your competition, choose challenges, set qualification rules and invite participants.
           </p>
         </div>
 
@@ -460,9 +460,8 @@ export function ContestStudioPage() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono uppercase text-zinc-400 font-bold tracking-wider">
-              Quick-Start Presets (1-Click Setup)
+              Contest Templates
             </span>
-            <span className="text-[11px] font-mono text-zinc-500">Auto-configures pipeline</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -554,10 +553,10 @@ export function ContestStudioPage() {
                 <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-zinc-200">Community Contest</span>
-                    <p className="text-[10px] text-zinc-500">Free open tournament for students, colleges, and clubs</p>
+                    <p className="text-[10px] text-zinc-500">Free tournament for students, colleges, and clubs</p>
                   </div>
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-zinc-850 text-zinc-400 border border-zinc-750 font-semibold">
-                    Open / Casual
+                    Unranked Contest
                   </span>
                 </div>
 
@@ -587,12 +586,12 @@ export function ContestStudioPage() {
                   />
                 </div>
 
-                {/* Unlimited Capacity Toggle */}
+                {/* Participant Limit Toggle */}
                 <div className="pt-2 border-t border-zinc-800 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-white">Student Capacity</span>
-                      <p className="text-[10px] text-zinc-400">Support any number of students</p>
+                      <span className="text-xs font-bold text-white">Participant Limit</span>
+                      <p className="text-[10px] text-zinc-400">Set the maximum number of participants.</p>
                     </div>
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
@@ -601,7 +600,7 @@ export function ContestStudioPage() {
                         onChange={(e) => setIsUnlimitedStudents(e.target.checked)}
                         className="w-4 h-4 rounded text-amber-500 bg-zinc-950 border-zinc-800 focus:ring-0 cursor-pointer"
                       />
-                      <span className="text-xs text-amber-400 font-bold">Unlimited</span>
+                      <span className="text-xs text-amber-400 font-bold">No Limit</span>
                     </label>
                   </div>
 
@@ -621,10 +620,10 @@ export function ContestStudioPage() {
                   )}
                 </div>
 
-                {/* Passcode Protection */}
+                {/* Access Code */}
                 <div className="pt-2 border-t border-zinc-800">
                   <label className="block text-[11px] font-mono uppercase text-zinc-400 mb-1">
-                    Contest Passcode (Optional)
+                    Access Code (Optional)
                   </label>
                   <input
                     type="text"
@@ -640,10 +639,10 @@ export function ContestStudioPage() {
             {/* Stage Palette */}
             <div className="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-4">
               <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
-                2. Add Game Formats
+                2. Add Competition Rounds
               </h3>
               <p className="text-xs text-zinc-400">
-                Click any module to append it to your competition stages pipeline.
+                Choose a format to add a new round.
               </p>
 
               <div className="space-y-2.5">
@@ -680,10 +679,10 @@ export function ContestStudioPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
-                  3. Stage Pipeline ({stages.length} Rounds)
+                  3. Competition Rounds ({stages.length} Rounds)
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  Arrange sequential rounds. Contestants qualify through each stage.
+                  Arrange your rounds and decide who advances.
                 </p>
               </div>
 
@@ -785,7 +784,7 @@ export function ContestStudioPage() {
 
                       <div>
                         <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
-                          Advance Cutoff
+                          Qualification Cutoff
                         </label>
                         <div className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5">
                           <Users className="w-3.5 h-3.5 text-zinc-500" />
@@ -797,14 +796,14 @@ export function ContestStudioPage() {
                             onChange={(e) => updateStageField(index, 'cutoffValue', e.target.value)}
                             className="w-12 bg-transparent text-xs text-white focus:outline-none"
                           />
-                          <span className="text-[11px] text-zinc-400">Qualify</span>
+                          <span className="text-[11px] text-zinc-400">Advance</span>
                         </div>
                       </div>
 
                       {stg.stageType === 'SPEED_DSA_1V1' && (
                         <div>
                           <label className="block text-[10px] font-mono uppercase text-zinc-400 mb-1">
-                            Bracket Size (K)
+                            Bracket Size
                           </label>
                           <select
                             value={stg.bracketSize}
@@ -821,7 +820,7 @@ export function ContestStudioPage() {
                       )}
                     </div>
 
-                    {/* Problem Locker & Game Physics Controls */}
+                    {/* Challenge Selection & Submission Limits */}
                     <div className="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
                         <button
@@ -832,32 +831,22 @@ export function ContestStudioPage() {
                           <BookOpen className="w-3.5 h-3.5 text-amber-400" />
                           <span>
                             {stg.stageType === 'MCQ_QUIZ'
-                              ? `MCQ Locker (${(stg.curatedMcqIds?.length || 0) + (stg.mcqQuestions?.length || 0)} Locked)`
-                              : `Problem Locker (${stg.curatedProblemIds?.length || 0} Locked)`}
+                              ? `Select Questions (${(stg.curatedMcqIds?.length || 0) + (stg.mcqQuestions?.length || 0)} Selected)`
+                              : `Select Coding Problems (${stg.curatedProblemIds?.length || 0} Selected)`}
                           </span>
                         </button>
                       </div>
 
-                      {/* Game Physics Toggles */}
+                      {/* Submission Limit */}
                       <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-                        <label className="flex items-center gap-1.5 cursor-pointer text-zinc-400 hover:text-zinc-200">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(stg.rules?.fogOfWar)}
-                            onChange={(e) => updateStageRule(index, 'fogOfWar', e.target.checked)}
-                            className="w-3.5 h-3.5 rounded text-amber-500 bg-zinc-950 border-zinc-800 cursor-pointer"
-                          />
-                          <span>Fog of War</span>
-                        </label>
-
                         <div className="flex items-center gap-1 text-zinc-400">
-                          <span>Max Attempts:</span>
+                          <span>Submission Limit:</span>
                           <select
                             value={stg.rules?.maxSubmissions || 0}
                             onChange={(e) => updateStageRule(index, 'maxSubmissions', Number(e.target.value))}
                             className="bg-zinc-950 border border-zinc-800 rounded px-1.5 py-0.5 text-[11px] text-zinc-300 focus:outline-none"
                           >
-                            <option value={0}>Unlimited</option>
+                            <option value={0}>No Limit</option>
                             <option value={1}>1 Try</option>
                             <option value={3}>3 Tries</option>
                             <option value={5}>5 Tries</option>

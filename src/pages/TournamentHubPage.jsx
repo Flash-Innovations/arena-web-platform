@@ -340,13 +340,13 @@ export function TournamentHubPage() {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-amber-400 uppercase tracking-wider">
               <Trophy className="w-4 h-4" />
-              <span>Flash Arena Tournament Series</span>
+              <span>Flash Arena Championships</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-zinc-100 tracking-tight">
-              No Featured Championship Active
+              Upcoming Championships
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              Live tournaments and multi-stage coding championships published in the database appear here automatically. Browse community contests below or launch your own in Contest Studio.
+              Discover upcoming coding championships and community tournaments. Join a tournament or host your own.
             </p>
           </div>
           <Link
@@ -354,7 +354,7 @@ export function TournamentHubPage() {
             className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center gap-2 shrink-0 self-start sm:self-center transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>Launch in Contest Studio</span>
+            <span>Host a Tournament</span>
           </Link>
         </div>
       )}
@@ -366,14 +366,14 @@ export function TournamentHubPage() {
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-400" />
               <h2 className="text-xl font-bold text-zinc-100 tracking-tight">
-                All Tournaments & Contests
+                Tournaments
               </h2>
               <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">
                 {filteredContests.length}
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-1">
-              Explore national championship series, campus partnered hack-duels, and collegiate contests.
+              Compete in official, campus and community tournaments.
             </p>
           </div>
 
@@ -417,7 +417,7 @@ export function TournamentHubPage() {
               className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Host Contest</span>
+              <span>Host Tournament</span>
             </Link>
           </div>
         </div>
@@ -435,17 +435,17 @@ export function TournamentHubPage() {
         ) : filteredContests.length === 0 ? (
           <div className="p-12 rounded-xl bg-zinc-900/30 border border-zinc-800 text-center space-y-3">
             <Trophy className="w-8 h-8 text-zinc-600 mx-auto" />
-            <h3 className="text-sm font-semibold text-zinc-200">No contests found</h3>
+            <h3 className="text-sm font-semibold text-zinc-200">No Upcoming Tournaments</h3>
             <p className="text-xs text-zinc-500 max-w-sm mx-auto">
               {searchQuery
-                ? `No contests match "${searchQuery}". Try clearing your search.`
-                : 'No tournaments available in this category yet. Launch your own in Contest Studio.'}
+                ? `No tournaments match "${searchQuery}". Try clearing your search.`
+                : 'No tournaments are open right now. Launch your own in Contest Studio.'}
             </p>
             <Link
               to="/contest/studio"
               className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 font-semibold mt-2"
             >
-              <span>Create Contest in Contest Studio</span>
+              <span>Create a Tournament</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

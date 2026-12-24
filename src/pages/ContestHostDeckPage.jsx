@@ -311,8 +311,8 @@ export function ContestHostDeckPage() {
                     <BookOpen className="w-3.5 h-3.5 text-amber-400" />
                     <span>
                       {stage.stageType === 'MCQ_QUIZ'
-                        ? `MCQ Locker (${stage.mcqCount || ((stage.curatedMcqIds?.length || 0) + (stage.mcqQuestions?.length || 0))})`
-                        : `Locker (${stage.curatedProblemIds?.length || 0})`}
+                        ? `Select Questions (${stage.mcqCount || ((stage.curatedMcqIds?.length || 0) + (stage.mcqQuestions?.length || 0))})`
+                        : `Select Problems (${stage.curatedProblemIds?.length || 0})`}
                     </span>
                   </button>
 
@@ -320,7 +320,7 @@ export function ContestHostDeckPage() {
                     type="button"
                     onClick={() => handleShuffleStageProblems(stage)}
                     disabled={actionLoading}
-                    title="Shuffle random questions from Neon DB question bank"
+                    title="Shuffle random questions from the question bank"
                     className="py-1.5 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800 text-xs font-mono transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Shuffle className="w-3.5 h-3.5" />

@@ -87,16 +87,13 @@ export function ArenaLobbyPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-800">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-zinc-100">Battle Operations</h1>
-            <span className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-400">
-              v2.2
-            </span>
+            <h1 className="text-xl font-bold tracking-tight text-zinc-100">Arena Lobby</h1>
             {isAuthenticated && user && (
               <GladiatorBadge elo={user.rating || 1200} size="sm" />
             )}
           </div>
           <p className="text-xs text-zinc-400 mt-1">
-            Real-time algorithmic duels, custom tournament stages, and collegiate knockout brackets.
+            Challenge friends, compete in coding battles, and climb the ranks.
           </p>
         </div>
 
@@ -107,10 +104,10 @@ export function ArenaLobbyPage() {
             <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 pointer-events-none" />
             <input
               type="text"
-              placeholder="Join Code (e.g. FLASH-4829)"
+              placeholder="Enter Invite Code (e.g. FLASH-4829)"
               value={roomCodeInput}
               onChange={(e) => setRoomCodeInput(e.target.value)}
-              className="pl-8 pr-3 py-1.5 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs font-mono font-medium text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-600 w-52"
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-zinc-900/90 border border-zinc-800 text-xs font-mono font-medium text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-600 w-56"
             />
           </form>
 
@@ -135,11 +132,11 @@ export function ArenaLobbyPage() {
             <Swords className="w-4 h-4 text-amber-400" />
             <h2 className="text-sm font-semibold text-zinc-100">Open Duels</h2>
             <span className="px-1.5 py-0.2 rounded bg-zinc-900 text-[10px] font-mono text-zinc-400 border border-zinc-800">
-              {filteredBattles.length} Available
+              {filteredBattles.length} Open Duels
             </span>
           </div>
 
-          {/* Mode & Stakes Filter Tabs */}
+          {/* Mode & Match Type Filter Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
             <div className="flex items-center gap-1 bg-zinc-900/80 p-0.5 rounded-lg border border-zinc-800">
               {['ALL', 'RANKED', 'CASUAL'].map((stake) => (
@@ -152,7 +149,7 @@ export function ArenaLobbyPage() {
                       : 'text-zinc-500 hover:text-zinc-300'
                   }`}
                 >
-                  {stake === 'ALL' ? 'All Stakes' : stake}
+                  {stake === 'ALL' ? 'All Match Types' : stake}
                 </button>
               ))}
             </div>
@@ -194,10 +191,10 @@ export function ArenaLobbyPage() {
               </div>
               <div className="space-y-1">
                 <p className="text-sm font-semibold text-zinc-200">
-                  No open duels available right now
+                  Ready for a challenge?
                 </p>
                 <p className="text-xs text-zinc-500 max-w-md mx-auto">
-                  Create a public duel to list it here for anyone to join, or create a private room to share an invite key directly with a challenger.
+                  Create a duel and challenge a friend, or open your room to other competitors.
                 </p>
               </div>
               <button
@@ -337,24 +334,24 @@ export function ArenaLobbyPage() {
       ) : (
         <div className="p-5 rounded-xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-semibold text-zinc-200">Competitive Arena Seasonal League</h3>
-            <p className="text-xs text-zinc-400 mt-0.5">Explore open campus championships or start your own custom contest stage.</p>
+            <h3 className="text-sm font-semibold text-zinc-200">Championships</h3>
+            <p className="text-xs text-zinc-400 mt-0.5">Compete in tournaments or host your own.</p>
           </div>
           <Link
             to="/contest/studio"
             className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition-colors"
           >
-            Launch Contest
+            Host a Tournament
           </Link>
         </div>
       )}
 
-      {/* Student Contest Studio Showcase */}
+      {/* Community Tournaments Showcase */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold text-zinc-200">Campus Contests</h3>
-            <span className="text-xs text-zinc-500 font-mono">Student & College Hosted</span>
+            <h3 className="text-sm font-semibold text-zinc-200">Campus Tournaments</h3>
+            <span className="text-xs text-zinc-500 font-mono">Community-hosted</span>
           </div>
           <Link
             to="/contest/studio"
@@ -367,12 +364,12 @@ export function ArenaLobbyPage() {
 
         {publicContests.length === 0 ? (
           <div className="p-8 rounded-xl border border-zinc-800 bg-zinc-950/30 text-center space-y-2">
-            <p className="text-xs font-mono text-zinc-500">No public campus contests running right now.</p>
+            <p className="text-xs font-mono text-zinc-500">No upcoming campus tournaments</p>
             <Link
               to="/contest/studio"
               className="inline-block px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-850 text-zinc-300 text-xs font-medium border border-zinc-800"
             >
-              Build your own contest stage
+              Host a Tournament
             </Link>
           </div>
         ) : (

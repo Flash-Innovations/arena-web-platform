@@ -102,14 +102,14 @@ export function LeaderboardPage() {
           <div className="flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-400" />
             <h1 className="text-xl font-bold tracking-tight text-zinc-100">
-              Global Gladiator Leaderboard
+              Global Leaderboard
             </h1>
             <span className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-400">
-              {pagination.totalRankedPlayers || 0} Ranked
+              {pagination.totalRankedPlayers || 0} Ranked Players
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-1">
-            Live competitive rankings calculated from Ranked 1v1 duels and ELO-rated contests.
+            See how you rank against other competitors.
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export function LeaderboardPage() {
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>Gladiators</span>
+              <span>Players</span>
             </button>
             <button
               type="button"
@@ -137,7 +137,7 @@ export function LeaderboardPage() {
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>Campus Standings</span>
+              <span>Campus Rankings</span>
             </button>
           </div>
 
@@ -178,7 +178,7 @@ export function LeaderboardPage() {
               to={`/u/${myStanding.profileIdentifier}`}
               className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium border border-zinc-700 transition-colors"
             >
-              My Profile
+              Arena Profile
             </Link>
             <Link
               to="/"
@@ -192,14 +192,14 @@ export function LeaderboardPage() {
       ) : !isAuthenticated ? (
         <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-xs text-zinc-300">
-            Sign in to view your live global rank, ELO progression, and verified Gladiator resume card.
+            Sign in to view your live global rank, rating history, and Arena profile.
           </div>
           <button
             type="button"
             onClick={() => openAuthModal({ mode: 'signin' })}
             className="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold cursor-pointer self-start sm:self-auto"
           >
-            Sign In to Track Rank
+            Sign In to View Rank
           </button>
         </div>
       ) : null}
@@ -271,7 +271,7 @@ export function LeaderboardPage() {
               <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search player, @handle, or college..."
+                placeholder="Search players or colleges..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
@@ -323,10 +323,10 @@ export function LeaderboardPage() {
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-zinc-800 bg-zinc-900/60 text-zinc-400 font-mono text-[11px]">
-                      <th className="py-2.5 px-4 font-medium">Rank</th>
-                      <th className="py-2.5 px-4 font-medium">Gladiator</th>
+                      <th className="py-2.5 px-4 font-medium">#</th>
+                      <th className="py-2.5 px-4 font-medium">Player</th>
                       <th className="py-2.5 px-4 font-medium">College</th>
-                      <th className="py-2.5 px-4 font-medium">Tier</th>
+                      <th className="py-2.5 px-4 font-medium">Rank</th>
                       <th className="py-2.5 px-4 font-medium text-right">Wins / Matches</th>
                       <th className="py-2.5 px-4 font-medium text-right">Win Rate</th>
                       <th className="py-2.5 px-4 font-medium text-right">Profile</th>
@@ -425,11 +425,11 @@ export function LeaderboardPage() {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-zinc-800 bg-zinc-900/60 text-zinc-400 font-mono text-[11px]">
-                    <th className="py-2.5 px-4 font-medium">Rank</th>
+                    <th className="py-2.5 px-4 font-medium">#</th>
                     <th className="py-2.5 px-4 font-medium">College / Campus</th>
-                    <th className="py-2.5 px-4 font-medium">Avg Tier</th>
-                    <th className="py-2.5 px-4 font-medium text-right">Gladiators</th>
-                    <th className="py-2.5 px-4 font-medium text-right">Top ELO</th>
+                    <th className="py-2.5 px-4 font-medium">Avg Rank</th>
+                    <th className="py-2.5 px-4 font-medium text-right">Players</th>
+                    <th className="py-2.5 px-4 font-medium text-right">Top Rating</th>
                     <th className="py-2.5 px-4 font-medium text-right">Wins / Matches</th>
                     <th className="py-2.5 px-4 font-medium text-right">Win Rate</th>
                   </tr>

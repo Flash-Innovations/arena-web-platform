@@ -7,27 +7,27 @@ const GAME_MODES = [
   {
     id: 'SPEED_DSA',
     name: 'Speed DSA',
-    description: 'Sudden-death. First to pass 100% of test cases wins.'
+    description: 'Be the first to solve the problem.'
   },
   {
     id: 'CODE_GOLF',
     name: 'Code Golf',
-    description: 'Fewest characters with passing test suite.'
+    description: 'Solve the problem using the fewest characters.'
   },
   {
     id: 'BUG_HUNTER',
     name: 'Bug Hunter',
-    description: 'First to fix the intentional bugs in code.'
+    description: 'Find and fix the bugs before your opponent.'
   },
   {
     id: 'TIME_ATTACK',
     name: 'Time Attack',
-    description: 'Highest test-case score at the final buzzer.'
+    description: 'Achieve the highest score before time runs out.'
   }
 ];
 
 const CATEGORIES = [
-  'All / Random',
+  'Any Topic',
   'Arrays & Hash Maps',
   'Two Pointers & Sliding Window',
   'Stacks & Queues',
@@ -41,7 +41,7 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
   const [isPublicLobby, setIsPublicLobby] = useState(true);
   const [gameMode, setGameMode] = useState('SPEED_DSA');
   const [difficulty, setDifficulty] = useState('MEDIUM');
-  const [category, setCategory] = useState('All / Random');
+  const [category, setCategory] = useState('Any Topic');
   const [durationMinutes, setDurationMinutes] = useState(15);
   const [isCustomProblem, setIsCustomProblem] = useState(false);
   const [customTitle, setCustomTitle] = useState('');
@@ -84,7 +84,7 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
         queueType,
         gameMode,
         difficulty,
-        category: category === 'All / Random' ? 'All' : category,
+        category: category === 'Any Topic' ? 'All' : category,
         durationMinutes: Number(durationMinutes),
         isCustomProblem,
         isPublicLobby
@@ -162,7 +162,7 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-800 bg-zinc-900/90">
           <div className="flex items-center gap-2">
             <Terminal className="w-4 h-4 text-zinc-300" />
-            <h2 className="text-sm font-semibold text-zinc-100">Create Battle Room</h2>
+            <h2 className="text-sm font-semibold text-zinc-100">Create Duel</h2>
           </div>
           <button
             onClick={handleClose}
@@ -257,10 +257,10 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
           ) : (
             /* Creation Controls */
             <div className="space-y-4">
-              {/* Room Visibility */}
+              {/* Visibility */}
               <div>
                 <label className="block text-[11px] font-mono font-semibold uppercase text-zinc-400 mb-2">
-                  Room Visibility
+                  Visibility
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -272,14 +272,11 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
                         : 'bg-zinc-950/40 border-zinc-800 text-zinc-400 hover:border-zinc-700'
                     }`}
                   >
-                    <div className="font-semibold text-xs text-zinc-200 flex items-center justify-between">
-                      <span className="flex items-center gap-1.5">
-                        <Globe className="w-3.5 h-3.5 text-emerald-400" />
-                        Public Duel
-                      </span>
-                      <span className="text-[10px] font-mono text-emerald-400 uppercase font-bold">Open Board</span>
+                    <div className="font-semibold text-xs text-zinc-200 flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Public Duel</span>
                     </div>
-                    <div className="text-[11px] text-zinc-500 mt-0.5">Listed on Open Duels so anyone can join</div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Anyone can join your duel.</div>
                   </button>
                   <button
                     type="button"
@@ -295,16 +292,16 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
                         <Lock className="w-3.5 h-3.5 text-amber-400" />
                         Private Duel
                       </span>
-                      <span className="text-[10px] font-mono text-amber-400 uppercase font-bold">Link / Key</span>
+                      <span className="text-[10px] font-mono text-amber-400 uppercase font-bold">Invite Only</span>
                     </div>
-                    <div className="text-[11px] text-zinc-500 mt-0.5">Hidden from lobby; invite via key or link</div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Only invited players can join.</div>
                   </button>
                 </div>
               </div>
-              {/* Match Stakes (Queue Type) */}
+              {/* Match Type (Queue Type) */}
               <div>
                 <label className="block text-[11px] font-mono font-semibold uppercase text-zinc-400 mb-2">
-                  Match Stakes
+                  Match Type
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -317,10 +314,10 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
                     }`}
                   >
                     <div className="font-semibold text-xs text-zinc-200 flex items-center justify-between">
-                      <span>Ranked Duel</span>
-                      <span className="text-[10px] font-mono text-amber-400 uppercase font-bold">Elo +/-</span>
+                      <span>Ranked</span>
+                      <span className="text-[10px] font-mono text-amber-400 uppercase font-bold">Rating at Stake</span>
                     </div>
-                    <div className="text-[11px] text-zinc-500 mt-0.5">Gladiator Tier rating at stake</div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Win or lose ranking points.</div>
                   </button>
                   <button
                     type="button"
@@ -332,10 +329,10 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
                     }`}
                   >
                     <div className="font-semibold text-xs text-zinc-200 flex items-center justify-between">
-                      <span>Casual Duel</span>
-                      <span className="text-[10px] font-mono text-blue-400 uppercase font-bold">0 Risk</span>
+                      <span>Casual</span>
+                      <span className="text-[10px] font-mono text-blue-400 uppercase font-bold">Unranked</span>
                     </div>
-                    <div className="text-[11px] text-zinc-500 mt-0.5">Friendly clash, rating preserved</div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Play without affecting your rank.</div>
                   </button>
                 </div>
               </div>
@@ -343,7 +340,7 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
               {/* Game Mode */}
               <div>
                 <label className="block text-[11px] font-mono font-semibold uppercase text-zinc-400 mb-2">
-                  Match Mode
+                  Game Mode
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {GAME_MODES.map((mode) => {
@@ -367,11 +364,11 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
                 </div>
               </div>
 
-              {/* Difficulty & Duration */}
+              {/* Difficulty & Time Limit */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-mono font-semibold uppercase text-zinc-400 mb-1.5">
-                    Difficulty Tier
+                    Difficulty
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
                     {['EASY', 'MEDIUM', 'HARD'].map((diff) => (
@@ -393,7 +390,7 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
 
                 <div>
                   <label className="block text-[11px] font-mono font-semibold uppercase text-zinc-400 mb-1.5">
-                    Duration
+                    Time Limit
                   </label>
                   <div className="grid grid-cols-4 gap-1.5">
                     {[5, 10, 15, 20].map((mins) => (
@@ -417,7 +414,7 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
               {/* Topic Selector */}
               <div>
                 <label className="block text-[11px] font-mono font-semibold uppercase text-zinc-400 mb-1.5">
-                  Algorithm Category
+                  Problem Topic
                 </label>
                 <select
                   value={category}
@@ -436,8 +433,8 @@ export function CreateBattleModal({ isOpen, onClose, onCreated }) {
               <div className="pt-2 border-t border-zinc-800">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-medium text-zinc-200">Custom Problem (Bring Your Own)</span>
-                    <p className="text-[11px] text-zinc-500">Provide custom problem statement &amp; test inputs</p>
+                    <span className="text-xs font-medium text-zinc-200">Use a Custom Problem</span>
+                    <p className="text-[11px] text-zinc-500">Add your own coding problem and test cases.</p>
                   </div>
                   <input
                     type="checkbox"

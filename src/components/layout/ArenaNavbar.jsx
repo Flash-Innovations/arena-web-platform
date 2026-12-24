@@ -1,18 +1,17 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal, Trophy, LogOut, User as UserIcon, Eye } from 'lucide-react';
+import { Terminal, Trophy, LogOut, User as UserIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import GladiatorBadge from '../common/GladiatorBadge';
 
 export function ArenaNavbar() {
   const location = useLocation();
-  const { user, isAuthenticated, openAuthModal, logout, getSpectatorQuota } = useAuth();
-  const spectatorQuota = getSpectatorQuota();
+  const { user, isAuthenticated, openAuthModal, logout } = useAuth();
 
   const navItems = [
-    { label: 'Duels & Lobby', path: '/' },
+    { label: 'Arena', path: '/' },
     { label: 'Leaderboard', path: '/leaderboard' },
-    { label: 'Tournament Series', path: '/series' },
+    { label: 'Tournaments', path: '/series' },
     { label: 'Contest Studio', path: '/contest/studio' }
   ];
 
@@ -25,11 +24,9 @@ export function ArenaNavbar() {
             <div className="w-6 h-6 rounded bg-zinc-900 border border-zinc-700/80 flex items-center justify-center text-zinc-300 group-hover:border-zinc-500 transition-colors">
               <Terminal className="w-3.5 h-3.5 text-zinc-200" />
             </div>
-            <div className="flex items-center gap-1.5 font-mono text-xs tracking-tight">
-              <span className="font-bold text-zinc-100">FLASH</span>
-              <span className="text-zinc-600">/</span>
-              <span className="text-zinc-400 font-semibold">ARENA</span>
-            </div>
+            <span className="font-mono text-xs font-bold tracking-tight text-zinc-100">
+              Flash Arena
+            </span>
           </Link>
 
           {/* Navigation Links */}
@@ -54,22 +51,6 @@ export function ArenaNavbar() {
 
         {/* Right Utilities */}
         <div className="flex items-center gap-2.5">
-          {/* Spectator Quota Badge for Guests */}
-          {!isAuthenticated && !spectatorQuota.isUnlimited && (
-            <div
-              onClick={() => openAuthModal({
-                mode: 'signin',
-                title: 'Guest Spectator Pass',
-                message: `You have ${spectatorQuota.remaining} of 3 free spectator previews remaining. Sign in for unlimited access.`
-              })}
-              className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-900/80 border border-zinc-800 text-[11px] font-mono text-zinc-400 hover:text-zinc-300 hover:border-zinc-700 cursor-pointer transition-colors"
-              title="Click to sign in for unlimited spectator access"
-            >
-              <Eye className="w-3 h-3 text-zinc-500" />
-              <span>Spectator: <strong className="text-zinc-200">{spectatorQuota.remaining}/3</strong></span>
-            </div>
-          )}
-
           {/* Authentication State */}
           {isAuthenticated ? (
             <div className="flex items-center gap-2">

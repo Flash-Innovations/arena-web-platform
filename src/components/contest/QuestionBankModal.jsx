@@ -227,13 +227,13 @@ export function QuestionBankModal({
                 {isMcqStage ? <ListChecks className="w-4 h-4 text-blue-400" /> : <BookOpen className="w-4 h-4 text-amber-400" />}
               </span>
               <h2 className="text-base font-bold text-zinc-100">
-                {isMcqStage ? 'MCQ Quiz Question Locker' : 'Question Bank Problem Locker'}
+                {isMcqStage ? 'Select Quiz Questions' : 'Select Coding Problems'}
               </h2>
             </div>
             <p className="text-xs text-zinc-400">
               {isMcqStage
-                ? `Select Aptitude & CS MCQs from the repository or author custom quiz questions for ${stageTitle}.`
-                : `Curate and lock coding challenges from the repository for ${stageTitle}.`}
+                ? `Choose Aptitude & CS multiple-choice questions or add your own for ${stageTitle}.`
+                : `Choose coding challenges for ${stageTitle}.`}
             </p>
           </div>
 
