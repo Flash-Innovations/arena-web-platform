@@ -22,7 +22,7 @@ function formatCadenceLabel(cadence) {
   switch (cadence) {
     case 'DAILY_CHALLENGE': return 'Daily Challenge';
     case 'DAILY_CONTEST': return 'Daily Contest';
-    case 'WEEKLY_TOURNAMENT': return 'Weekly Tournament';
+    case 'WEEKLY_TOURNAMENT': return 'Weekly Challenge';
     case 'MONTHLY_CAMPUS': return 'Monthly Campus';
     default: return null;
   }
